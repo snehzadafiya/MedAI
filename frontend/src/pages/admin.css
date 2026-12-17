@@ -1,0 +1,320 @@
+.admin aside {
+  gap: 8px;
+  padding: 26px 17px;
+}
+.admin aside .brand {
+  margin-bottom: 40px;
+}
+.admin aside a:not(.brand) {
+  font-weight: 540;
+  border-radius: 13px;
+  padding: 14px 13px;
+  gap: 12px;
+}
+.admin aside a:last-child {
+  margin-top: auto;
+}
+.admin main {
+  padding: 36px clamp(24px, 3.2vw, 54px) 56px;
+  gap: 20px;
+}
+.admin h1 {
+  letter-spacing: -0.052em;
+  font-size: 37px;
+}
+.admin h2 {
+  font-size: 19px;
+  font-weight: 680;
+}
+.admin main > .between:first-child {
+  margin-bottom: 8px;
+}
+.admin main > .between:first-child .eyebrow {
+  margin-bottom: 6px;
+  font-size: 10px;
+}
+.admin .panel {
+  border-radius: 20px;
+  box-shadow: 0 4px 14px #13394204;
+  padding: 21px 23px;
+}
+.admin .metrics {
+  gap: 16px;
+}
+.admin .metrics strong {
+  display: block;
+  font-weight: 650;
+  font-size: 34px;
+  margin-top: 9px;
+}
+.metrics .between span {
+  display: flex;
+  border-radius: 12px;
+  padding: 9px;
+  color: #006b60;
+  background: #dcf5ed;
+}
+.metrics article:nth-child(2) span {
+  background: #ede9ff;
+  color: #6858a5;
+}
+.metrics article:nth-child(3) span {
+  background: #e4f2ff;
+  color: #3974a0;
+}
+.metrics article:nth-child(4) span {
+  background: #ffede4;
+  color: #b45c3e;
+}
+.admin .activity {
+  margin: 8px 0 -5px;
+}
+.range {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 35px;
+}
+.range button {
+  padding: 7px 13px;
+  font-size: 12px;
+  border-radius: 25px;
+  color: var(--text);
+}
+.range button[aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--teal);
+  font-weight: 580;
+}
+.chart small {
+  margin: 4px 0 14px;
+}
+.panel.performance {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 6%;
+}
+.performance .between {
+  padding: 12px 0;
+  color: var(--text);
+  font-size: 13.5px;
+}
+.performance .between:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+.performance .between svg {
+  color: var(--teal);
+}
+.performance .between b {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.distribution,
+.breakdown p {
+  margin-top: 16px;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.distribution > div + div {
+  margin-top: 8px;
+  height: 6px;
+  background: var(--soft);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.distribution i {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+}
+.breakdown:nth-child(2) i {
+  background: #8876d7;
+}
+.breakdown:nth-child(3) i {
+  background: #ef977c;
+}
+.admin .fileDrop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  text-align: center;
+  gap: 6px;
+  color: var(--teal);
+  border: 1.5px dashed color-mix(in srgb, var(--teal) 46%, var(--line));
+  background: var(--soft);
+  padding: 20px;
+  border-radius: 17px;
+  overflow-wrap: anywhere;
+}
+.fileDrop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.admin .fileDrop:is(:hover, :focus-within, .dragging) {
+  background: var(--pale);
+  border-color: var(--teal);
+}
+.admin .fileDrop small {
+  font-weight: 450;
+}
+.admin .fileDrop + button {
+  align-self: flex-end;
+}
+.admin td progress {
+  margin-top: 8px;
+  height: 6px;
+  border: 0;
+  appearance: none;
+  background: var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.admin progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.admin progress::-webkit-progress-value {
+  background: var(--teal);
+}
+.admin td:first-child {
+  font-weight: 590;
+}
+.admin td small {
+  font-weight: 430;
+  font-size: 12px;
+}
+.admin th {
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 580;
+}
+.admin .modal-body {
+  overflow-wrap: anywhere;
+}
+.admin .modal-body details {
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.admin .modal-body summary {
+  color: var(--teal);
+}
+.admin .modal-body details p {
+  white-space: pre-line;
+  margin-top: 11px;
+}
+.admin .panel.overflow-auto {
+  padding: 8px 20px 20px;
+}
+.admin progress {
+  accent-color: var(--teal);
+}
+@media (max-width: 1190px) {
+  .admin .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .panel.performance {
+    grid-template-columns: 1fr;
+  }
+  .performance .between:nth-child(2) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 800px) {
+  .admin main {
+    padding: 20px;
+    gap: 14px;
+  }
+  .admin aside {
+    padding: 9px;
+    gap: 4px;
+  }
+  .admin aside a:not(.brand) {
+    padding: 11px;
+    gap: 6px;
+  }
+  .admin h1 {
+    font-size: 30px;
+  }
+  .admin .panel {
+    padding: 16px;
+  }
+  .admin .metrics {
+    gap: 10px;
+  }
+  .admin .metrics p {
+    font-size: 13px;
+  }
+  .metrics .between span {
+    padding: 6px;
+    border-radius: 8px;
+  }
+  .metrics .between span svg {
+    width: 15px;
+    height: 15px;
+  }
+  .admin .metrics strong {
+    font-size: 26px;
+  }
+  .admin .metrics .between {
+    gap: 3px;
+  }
+  .admin .fileDrop + button {
+    align-self: stretch;
+  }
+}
+@media (max-width: 460px) {
+  .admin main {
+    padding: 15px;
+  }
+  .admin .panel {
+    padding: 13px;
+  }
+  .admin .metrics p {
+    font-size: 12px;
+  }
+  .admin .range button {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+  .admin .fileDrop {
+    font-size: 13px;
+  }
+  .admin .panel.overflow-auto {
+    padding: 0;
+  }
+  .admin .max-w-36 {
+    min-width: 92px;
+    max-width: 108px;
+  }
+  .admin .between.activity h2 {
+    font-size: 17px;
+  }
+  .admin .modal .btn {
+    padding-inline: 14px;
+  }
+  .admin .chart {
+    padding: 16px 8px;
+  }
+  .admin .chart h2,
+  .admin .chart small {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 374px) {
+  .metrics .between span {
+    display: none;
+  }
+}

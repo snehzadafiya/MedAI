@@ -1,0 +1,139 @@
+.auth {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: min(94%, 1500px);
+  margin: auto;
+  padding: 24px 0;
+}
+.auth > div {
+  align-items: center;
+  padding: 0 1%;
+}
+.auth-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 6%;
+  min-height: 570px;
+}
+.auth-art {
+  height: 100%;
+  border-radius: 32px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #e8faf6;
+  padding: clamp(32px, 4vw, 70px);
+}
+.auth-art:before {
+  content: "";
+  position: absolute;
+  inset: 33% 0 0;
+  background: url("/helix.webp") center/cover;
+  mask-image: linear-gradient(transparent, #000 40%);
+  z-index: -1;
+}
+.dark .auth-art {
+  background: #112e35;
+}
+.dark .auth-art:before {
+  filter: invert(1) hue-rotate(175deg);
+}
+.auth-art h2 {
+  font-size: clamp(36px, 4vw, 64px);
+  letter-spacing: -0.06em;
+  margin: 14px 0;
+}
+.auth-art em {
+  color: var(--teal);
+  font: italic 1.16em var(--serif);
+  letter-spacing: -0.03em;
+}
+.auth-art p {
+  font-size: 17px;
+  max-width: 380px;
+}
+.auth form {
+  width: min(92%, 425px);
+  margin: 28px auto;
+  gap: 21px;
+  animation: enter 0.35s ease-out;
+}
+.auth h1 {
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 690;
+  letter-spacing: -0.05em;
+  margin-bottom: -10px;
+}
+.auth p a {
+  color: var(--teal);
+  font-weight: 620;
+}
+.auth form p {
+  font-size: 15px;
+}
+.auth form p:last-child {
+  font-size: 14px;
+}
+.auth input {
+  background: var(--soft);
+  height: 52px;
+}
+.auth input:focus {
+  background: var(--paper);
+}
+.auth .relative input {
+  padding-right: 48px;
+}
+.auth .btn {
+  height: 51px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+.reveal {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+}
+.auth small {
+  text-align: center;
+  font-size: 12px;
+}
+@media (max-width: 850px) {
+  .auth {
+    width: 90%;
+    gap: 15px;
+    padding: 18px 0;
+  }
+  .auth-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    min-height: 0;
+    align-content: center;
+  }
+  .auth-art {
+    display: none;
+  }
+  .auth form {
+    width: min(100%, 430px);
+    margin: 18px auto;
+    gap: 18px;
+  }
+  .auth form:before {
+    content: "";
+    display: block;
+    height: clamp(82px, 15vh, 150px);
+    border-radius: 23px;
+    background: url("/helix.webp") center 45% / cover;
+    margin-bottom: 6px;
+  }
+  .dark .auth form:before {
+    filter: invert(1) hue-rotate(175deg);
+  }
+  .auth h1 {
+    font-size: 32px;
+  }
+}

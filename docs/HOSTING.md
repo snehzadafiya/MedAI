@@ -1,0 +1,26 @@
+# MedAI on Render and Neon
+
+This deployment runs the React bundle and FastAPI on one HTTPS origin. It keeps PostgreSQL, pgvector, PDFs and accounts on Neon. This is a fresh educational demo. No local database, user records, cloud keys or conversations are uploaded.
+
+## One-time setup
+
+1. Create a new **Free** project in [Neon](https://console.neon.tech/). Choose Singapore if available. Use a dedicated database. In **Connect**, disable connection pooling. Copy just the direct PostgreSQL URL, without the surrounding shell command. Keep it private.
+2. In [Render](https://dashboard.render.com/), choose **New → Blueprint**. Connect the GitHub repository and select `main`. Render reads [render.yaml](../render.yaml). Confirm one **Free** web service. Supply the direct URL as the secret `DATABASE_URL`. Render generates the signing secret and supplies the public HTTPS origin. Do not paste secrets in GitHub, screenshots or chat.
+3. Deploy. The image builds React, verifies both MiniLM assets by checksum and starts a single Python process after applying migrations and queuing the teaching PDF. Wait for the live status, then open the assigned `onrender.com` URL. The first load after idle can take a minute.
+4. Check `/api/v1/ready` for a ready status. Register using test details, choose **Source excerpts** and ask “How much sleep do adults need?” After indexing, check the citation for Health Basics, page 1. Sign out and back in to confirm persistence. Use synthetic questions only.
+5. To provision an administrator, sign up first. Verify your signed-in account UUID from the authenticated `/api/v1/auth/me` response in your browser's Network panel. In Neon's SQL editor run the statement below using your own verified UUID and email. Confirm exactly one row returned. Sign in again. Never promote a stranger based on an unverified email alone.
+
+```sql
+UPDATE users SET role = 'admin'
+WHERE id = 'YOUR-VERIFIED-ACCOUNT-UUID' AND email = 'your-lowercase-email'
+RETURNING id;
+```
+
+## Limits and operation
+
+- A [free Render service](https://render.com/docs/free) sleeps after inactivity and has a disposable filesystem. [Neon Free](https://neon.com/docs/introduction/plans) has usage limits. Monitor storage, compute and bandwidth, keep to the free plan and avoid uptime pings. Free hosting has no availability guarantee.
+- The cloud image uses the [all-MiniLM-L6-v2 quantized ONNX graph](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx) with 384-dimensional vectors. Use a new database or re-index when changing encoders. The cloud PDF limit is 4 MB. File data is separate from dashboard metadata and deleted with its document. Keep off-site backups before changing or removing the database.
+- Render runs a single API worker. Password hashing and CPU embedding jobs are each serialized to bound memory. The worker wakes on uploads and retries. Health probes use the lightweight liveness route to avoid keeping Postgres active. Limits may be shared across clients behind a proxy.
+- The default model option returns excerpts from the top matching page. For generated answers, add `GOOGLE_API_KEY` in Render's secret settings and set `LLM_PROVIDER=gemini` only after reviewing provider costs and privacy terms. Never use a frontend environment variable for a secret. The laptop's Ollama server is unreachable from this site. Keep port 11434 private.
+- Treat this as a low-traffic educational portfolio. Avoid personal health data. Check retrieval quality and safety independently before broader use. Test restoration, add abuse prevention and monitor provider quotas before enabling public model access.
+- Continuous deployment waits for successful GitHub checks. Use Render logs to investigate build failures. Never include database URLs or credentials in issue reports.

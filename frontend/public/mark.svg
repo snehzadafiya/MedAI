@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<defs><linearGradient id="g" x2=".7" y2="1"><stop stop-color="#32d8c6"/><stop offset="1" stop-color="#00695f"/></linearGradient>
+<path id="arm" d="M15 4Q15 1 18 1H25Q31 1 31 7V16L24 24 15 15Z" fill="url(#g)"/></defs>
+<use href="#arm"/><use href="#arm" transform="rotate(90 24 24)"/><use href="#arm" transform="rotate(180 24 24)"/><use href="#arm" transform="rotate(270 24 24)"/>
+<path d="M24 14Q25 23 34 24Q25 25 24 34Q23 25 14 24Q23 23 24 14" fill="white"/></svg>
