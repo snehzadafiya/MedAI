@@ -6,6 +6,31 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from app.main import app
+from app.middleware.limits import Limits
+
+
+async def test_static_assets_do_not_consume_api_budget(monkeypatch):
+    from fastapi import FastAPI
+
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "rate_limit", 2)
+    service = FastAPI()
+    service.add_middleware(Limits)
+
+    @service.get("/assets/app.js")
+    @service.get("/api/v1/providers")
+    async def respond():
+        return {}
+
+    async with AsyncClient(
+        transport=ASGITransport(app=service), base_url="https://test"
+    ) as client:
+        for _ in range(4):
+            assert (await client.get("/assets/app.js")).status_code == 200
+        for expected in (200, 200, 429):
+            assert (await client.get("/api/v1/providers")).status_code == expected
+        assert (await client.get("/assets/app.js")).status_code == 200
 
 
 def test_neon_url():

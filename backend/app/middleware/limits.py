@@ -36,8 +36,10 @@ class Limits:
                 return await fail(411, "Content length required")
             if int(headers["content-length"]) > limit:
                 return await fail(413, "Request too large")
+        # The single-service deployment also serves the SPA and its assets.
         if (
-            path not in ("/api/v1/health", "/api/v1/ready")
+            path.startswith("/api/")
+            and path not in ("/api/v1/health", "/api/v1/ready")
             and scope["method"] != "OPTIONS"
         ):
             now = monotonic()
