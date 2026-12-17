@@ -28,7 +28,7 @@ async def seed():
                 SAMPLE.name,
                 raw,
                 None,
-                "CC BY 4.0 · MedAI educational project. See data/SOURCES.md",
+                "Health Basics · MedAI · CC BY 4.0 · See data/SOURCES.md",
             )
         return doc
 

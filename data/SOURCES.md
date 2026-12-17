@@ -1,6 +1,6 @@
 # Source register
 
-Health Basics is an original four-page educational summary by the MedAI educational project. The summary and layout are shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribute the MedAI educational project and indicate changes. No agency artwork, logos, or third-party illustrations are included. The PDF page numbers refer to this handout.
+[Health Basics](sample_documents/health-basics.pdf) covers sleep, handwashing and stroke awareness in four pages. Citations refer to pages in this handout. Its text and layout are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the author listed in the PDF and indicate any changes. The handout contains no agency artwork, logos or third-party illustrations.
 
 | Pages | Subject | Evidence reviewed |
 | --- | --- | --- |

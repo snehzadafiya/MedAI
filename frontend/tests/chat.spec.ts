@@ -7,7 +7,7 @@ test("registration, citations, history, export, settings and login", async ({
     password = randomUUID();
   await page.goto("/");
   await page.getByRole("link", { name: "Start chatting" }).click();
-  await page.getByLabel("Full name").fill("Demo Student");
+  await page.getByLabel("Full name").fill("Test Reader");
   await page.getByLabel("Email address").fill(email);
   await page.locator("[name=password]").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
@@ -56,13 +56,13 @@ test("registration, citations, history, export, settings and login", async ({
     .getByRole("button", { name: "Delete" })
     .click();
   await expect(page.locator(".welcome")).toBeVisible();
-  await page.getByText("Demo Student").click();
+  await page.getByText("Test Reader").click();
   await page.getByText("Settings", { exact: true }).click();
   await page.getByLabel("Preferred answer language").selectOption("hi");
   await page.getByText("Save profile").click();
   await expect(page.getByText("Profile saved")).toBeVisible();
   await page.getByText("Back to chat").click();
-  await page.getByText("Demo Student").click();
+  await page.getByText("Test Reader").click();
   await page.getByRole("button", { name: "Log out" }).click();
   await page.getByLabel("Email address").fill(email);
   await page.locator("[name=password]").fill(password);
@@ -76,7 +76,7 @@ test("phone layout, navigation and medical safety", async ({ page }) => {
   await page.locator("nav").getByText("Safety").click();
   await expect(page).toHaveURL(/#safety/);
   await page.goto("/register");
-  await page.getByLabel("Full name").fill("Mobile Demo");
+  await page.getByLabel("Full name").fill("Mobile Reader");
   await page.getByLabel("Email address").fill(randomUUID() + "@example.org");
   await page.locator("[name=password]").fill(randomUUID());
   await page.getByRole("button", { name: "Create account" }).click();

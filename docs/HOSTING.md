@@ -1,6 +1,6 @@
 # MedAI on Render and Neon
 
-This deployment runs the React bundle and FastAPI on one HTTPS origin. It keeps PostgreSQL, pgvector, PDFs and accounts on Neon. This is a fresh educational demo. No local database, user records, cloud keys or conversations are uploaded.
+Render serves React and FastAPI from one HTTPS origin. Neon stores accounts, conversations, PDF files and embeddings in PostgreSQL. The first deployment starts with an empty database and imports the Health Basics handout. Your local accounts and chats stay on your computer.
 
 ## One-time setup
 
@@ -22,5 +22,5 @@ RETURNING id;
 - The cloud image uses the [all-MiniLM-L6-v2 quantized ONNX graph](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx) with 384-dimensional vectors. Use a new database or re-index when changing encoders. The cloud PDF limit is 4 MB. File data is separate from dashboard metadata and deleted with its document. Keep off-site backups before changing or removing the database.
 - Render runs a single API worker. Password hashing and CPU embedding jobs are each serialized to bound memory. The worker wakes on uploads and retries. Health probes use the lightweight liveness route to avoid keeping Postgres active. Limits may be shared across clients behind a proxy.
 - The default model option returns excerpts from the top matching page. For generated answers, add `GOOGLE_API_KEY` in Render's secret settings and set `LLM_PROVIDER=gemini` only after reviewing provider costs and privacy terms. Never use a frontend environment variable for a secret. The laptop's Ollama server is unreachable from this site. Keep port 11434 private.
-- Treat this as a low-traffic educational portfolio. Avoid personal health data. Check retrieval quality and safety independently before broader use. Test restoration, add abuse prevention and monitor provider quotas before enabling public model access.
+- The free configuration is intended for light traffic. Avoid personal health data. Check retrieval quality and safety independently before broader use. Test restoration, add abuse prevention and monitor provider quotas before enabling public model access.
 - Continuous deployment waits for successful GitHub checks. Use Render logs to investigate build failures. Never include database URLs or credentials in issue reports.

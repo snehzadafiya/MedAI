@@ -50,7 +50,7 @@ export default function Auth({ register }: { register: boolean }) {
           <h1>{register ? "Create your account" : "Welcome back"}</h1>
           <p>
             {register
-              ? "This educational demo saves your chats. Use a nickname and keep personal medical details out of your questions."
+              ? "MedAI saves your chats. You can use a nickname. Leave personal medical details out of your questions."
               : "Log in to continue to MedAI."}
           </p>
           {register && (

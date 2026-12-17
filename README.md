@@ -1,23 +1,20 @@
 # MedAI
 
-A medical information assistant that searches a curated PDF library, answers questions with page references and lets readers inspect the underlying text. Run a CPU-only retrieval demo without a provider account or configure Gemini, OpenAI or Ollama for generation.
+MedAI answers health questions from a library of medical PDFs. Open a citation to read the passage and check the page number. Choose **Source excerpts** for the original wording or connect Gemini, OpenAI or Ollama for a summary.
 
-**For education only.** MedAI can miss emergencies and give incomplete or incorrect answers. It cannot diagnose, prescribe or replace professional care. In an emergency, contact local emergency services immediately. The project has no clinical validation, certification or verified healthcare compliance.
+**For educational use only.** MedAI can miss emergencies and give incorrect answers. It cannot diagnose, prescribe or replace professional care. In an emergency, contact local emergency services immediately. MedAI has no clinical validation, certification or verified healthcare compliance.
 
 ![MedAI desktop landing page](docs/screenshots/landing.png)
 
-[Architecture](ARCHITECTURE.md) · [Evaluation report](evaluation/REPORT.md) · [Sources](data/SOURCES.md) · [Development status](DEVELOPMENT_STATUS.md)
+[Architecture](ARCHITECTURE.md) · [Evaluation report](evaluation/REPORT.md) · [Sources](data/SOURCES.md) · [Verification](DEVELOPMENT_STATUS.md)
 
-## What you can do
+## How it works
 
-- Open **Try an example** before signing in. Switch between three illustrated topics, expand the handout citation and follow the CDC source link. These are curated examples. Continuing in chat places the question in the composer for you to review.
-- Press **Ctrl+K** or **⌘K** to search saved chats. Select an inline citation number to jump to its source. With a connected model, select a response language in the composer.
+1. **Ask a question.** Try a sample before signing in, or start a conversation. With a connected model, you can request an explanation in English, Hindi or Gujarati.
+2. **Check the evidence.** MedAI searches indexed passages with MiniLM and pgvector. Each numbered citation opens the source text. If no passage meets the similarity threshold, MedAI says it lacks evidence.
+3. **Return to a conversation.** Search with **Ctrl+K** or **⌘K**, ask a follow-up, rate an answer or export the chat as Markdown or text.
 
-- Ask follow-ups in a persistent chat, switch configured providers, stop generation, regenerate the latest response and rate answers. Select English, Hindi or Gujarati in Settings. The UI labels are English.
-- Trace a numeric reference to its original page and passage. Search, rename, resume, export or delete your own conversations. Manage your profile, password, language and theme.
-- Upload multiple reviewed PDFs as an administrator. Track individual jobs, detect duplicates, inspect extracted chunks, retry failed jobs and remove files with their vectors.
-- Review aggregate latency, retrieval, volume, outcomes, provider use and feedback without a transcript browser. Manage account status and roles.
-- Reproduce retrieval and safety checks without sending data to an external LLM.
+Administrators can upload PDFs, inspect extracted passages, retry failed imports and manage access. The dashboard reports usage, latency and feedback without exposing private conversations.
 
 ## Quick start with Docker
 
@@ -43,7 +40,7 @@ Use `docker compose stop` to stop services and `docker compose up -d` to restart
 
 ## Screenshots
 
-These are actual Chromium captures with synthetic accounts and a real local database. The overview reflects requests made during browser verification. The source excerpts view uses no generative model.
+Screenshots use test accounts. The dashboard shows local test traffic. The chat example quotes the bundled Health Basics handout.
 
 ![Start a conversation with an illustrated topic](docs/screenshots/welcome.png)
 ![Retrieved passage in a persistent chat](docs/screenshots/chat.png)
@@ -256,11 +253,9 @@ Measured locally with the bundled PDF, 15/15 outcome checks passed, top-1 refere
 
 ## Deployment
 
-For a portfolio site on a free Render web service backed by Neon Postgres, follow [the cloud deployment guide](docs/HOSTING.md). The included Blueprint builds one same-origin service and uses a quantized MiniLM model. The site can wake on a visit with your computer off. By default it quotes retrieved evidence with page references. Enable a cloud language model separately if needed.
+The [cloud deployment guide](docs/HOSTING.md) covers Render and Neon. The web service runs React and FastAPI on the same origin. A quantized MiniLM model handles retrieval, and PostgreSQL stores the documents and vectors. Source excerpts work without an API key.
 
 For a single host, run Compose behind an HTTPS reverse proxy pointing at the frontend. Keep ports 8000 and 5432 private. Disable proxy buffering for SSE. Use exact production origins and secure cookies. Back up PostgreSQL and documents together. Test restoration and migrations before release.
-
-For managed hosting, provision [Neon with pgvector](https://neon.com/docs/extensions/pgvector) and enable vector with a migration role. Use the provider's direct TLS connection string adapted to SQLAlchemy asyncpg. Deploy the backend Dockerfile with the repository as its build context. On [Render](https://render.com/docs/disks), mount a persistent disk under /srv/uploads and configure UPLOAD_DIR accordingly. Keep a single API replica, configure secrets through the host and run Alembic before startup. Deploy the frontend Dockerfile from frontend, replacing the internal backend upstream in nginx.conf with the actual private API host. Keep frontend and API under one browser origin. Restrict trusted proxy headers at the network edge. These cloud steps have not been exercised here.
 
 ## Troubleshooting
 
@@ -282,4 +277,4 @@ Next priorities are independent multilingual evaluation, clinical review, isolat
 
 ## License
 
-Project code uses [AGPL-3.0-only](LICENSE). Review the terms of each dependency and model before redistribution. The educational handout has its own [source and license record](data/SOURCES.md). References to CDC material imply no endorsement by CDC, ATSDR, HHS or the U.S. Government.
+MedAI uses [AGPL-3.0-only](LICENSE). Review the terms of each dependency and model before redistribution. The educational handout has its own [source and license record](data/SOURCES.md). References to CDC material imply no endorsement by CDC, ATSDR, HHS or the U.S. Government.

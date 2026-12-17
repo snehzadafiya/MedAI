@@ -39,12 +39,12 @@ const steps = [
   {
     icon: BookOpen,
     title: "Check the original page",
-    copy: "Choose a source excerpt or use a connected AI model for a summary. Expand a numbered citation to read the passage behind an answer.",
+    copy: "Open a numbered citation to see the document, page and passage behind the answer.",
   },
   {
     icon: Languages,
     title: "Choose your language",
-    copy: "Connected AI models can explain findings in English, Hindi or Gujarati. Source excerpts always preserve the original wording.",
+    copy: "With a connected language model, you can ask for an explanation in English, Hindi or Gujarati. Quoted passages stay in their original language.",
   },
 ];
 const common = [
@@ -212,7 +212,7 @@ export default function Landing() {
           <div className="wrap">
             <div className="intro">
               <div className="eyebrow">
-                <Sparkles size={17} /> AI medical assistant
+                <Sparkles size={17} /> Health information
               </div>
               <h1>
                 Your health,
@@ -325,8 +325,8 @@ export default function Landing() {
       <footer className="wrap between">
         <Brand />
         <p>
-          Educational project · No endorsement by CDC, ATSDR, HHS or the U.S.
-          Government.
+          For educational use only. The CDC, ATSDR, HHS and U.S. Government do
+          not endorse MedAI.
         </p>
         <a className="underlink" href="#home">
           Back to top <ArrowUp size={16} />
