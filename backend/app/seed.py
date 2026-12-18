@@ -8,13 +8,14 @@ from sqlalchemy import select
 
 from app.db.session import Session, engine
 from app.models import Document
+from app.rag.guides import GUIDE
 from app.rag.ingestion import enqueue
 
 SAMPLE = Path(__file__).resolve().parents[2] / "data/sample_documents/health-basics.pdf"
 
 
-async def seed():
-    raw = SAMPLE.read_bytes()
+async def seed(pdf=SAMPLE):
+    raw = pdf.read_bytes()
     async with Session() as s:
         doc = await s.scalar(
             select(Document).where(
@@ -25,17 +26,18 @@ async def seed():
             doc = await enqueue(
                 s,
                 None,
-                SAMPLE.name,
+                pdf.name,
                 raw,
                 None,
-                "Health Basics · MedAI · CC BY 4.0 · See data/SOURCES.md",
+                "MedAI · CC BY 4.0 · See data/SOURCES.md",
             )
         return doc
 
 
 async def main():
-    doc = await seed()
-    print("Health Basics:", doc.processing_status)
+    for pdf in (SAMPLE, GUIDE):
+        doc = await seed(pdf)
+        print(doc.title, doc.processing_status)
     await engine.dispose()
 
 

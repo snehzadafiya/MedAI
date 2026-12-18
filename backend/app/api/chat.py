@@ -10,8 +10,10 @@ from sqlalchemy import select
 
 from app.core.config import settings as cfg
 from app.core.security import DB, Member, now
-from app.models import Citation, Conversation, Message
+from app.models import Citation, Conversation, Document, Message
+from app.rag import guides as library
 from app.rag.generator import generate, search_text
+from app.rag.guides import GUIDE_HASH, PAGES, lesson, provider_options
 from app.rag.retriever import retrieve
 from app.rag.safety import notice, triage
 from app.repositories.history import owned
@@ -20,13 +22,30 @@ from app.schemas import Chat
 router = APIRouter(tags=["Chat"])
 
 
-async def prepare(s, user, data):
-    provider = data.provider or (
-        cfg.llm_provider
-        if cfg.llm_provider in cfg.providers
-        else next(iter(cfg.providers), "extractive")
+@router.get("/guides")
+async def guides(s: DB, user: Member):
+    status = await s.scalar(
+        select(Document.processing_status).where(Document.file_hash == GUIDE_HASH)
     )
-    if provider not in cfg.providers and provider != "extractive":
+    return {
+        "status": status,
+        "questions": [
+            {
+                "topic": entry["topic"],
+                "question": entry["question"],
+                "gemini": page in library.LESSONS,
+            }
+            for page, entry in enumerate(PAGES, 1)
+        ]
+        if status == "ready"
+        else [],
+    }
+
+
+async def prepare(s, user, data):
+    options = provider_options(cfg)
+    provider = data.provider or options["default"]
+    if provider not in options["models"]:
         raise HTTPException(422, "Model is not configured")
     if data.conversation_id:
         c = await owned(s, user, data.conversation_id)
@@ -75,6 +94,9 @@ async def prepare(s, user, data):
 
 
 async def events(s, c, data, provider, language, history, replace):
+    education = provider == "education"
+    if education:
+        provider = "extractive"
     start = monotonic()
     yield {"type": "meta", "conversation_id": str(c.id)}
     outcome = triage(data.question)
@@ -94,11 +116,20 @@ async def events(s, c, data, provider, language, history, replace):
                 if hits:
                     used = provider
                     model = cfg.providers.get(provider, "Source excerpts")
-                    async for line in generate(
-                        provider, data.question, history, hits, language
-                    ):
-                        content += line
-                        yield {"type": "delta", "text": line}
+                    prepared = (
+                        lesson(hits[0], data.question, language) if education else None
+                    )
+                    if prepared:
+                        used = "gemini-prepared"
+                        model = "Gemini · prepared explanation"
+                        content = prepared
+                        yield {"type": "delta", "text": content}
+                    else:
+                        async for line in generate(
+                            provider, data.question, history, hits, language
+                        ):
+                            content += line
+                            yield {"type": "delta", "text": line}
                 outcome = "answered" if content else "unsupported"
     except Exception:
         await s.rollback()

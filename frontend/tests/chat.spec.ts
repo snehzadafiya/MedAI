@@ -13,6 +13,20 @@ test("registration, citations, history, export, settings and login", async ({
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("What would you like to know?")).toBeVisible();
   await page.getByLabel("Model").selectOption("extractive");
+  await page.getByRole("button", { name: "Browse health questions" }).click();
+  await page.getByLabel("Search health library").fill("dengue");
+  await page
+    .getByRole("button", { name: /How does dengue spread/ })
+    .click({ timeout: 60000 });
+  await expect(page.locator(".ref summary")).toContainText("Health Guide", {
+    timeout: 60000,
+  });
+  await page.reload();
+  await expect(page.locator(".ref a")).toHaveAttribute(
+    "href",
+    "https://www.cdc.gov/dengue/about/index.html",
+  );
+  await page.getByRole("button", { name: "New chat" }).click();
   await page
     .getByRole("button", { name: "How much sleep do adults need?" })
     .click();

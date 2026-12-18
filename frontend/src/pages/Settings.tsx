@@ -103,8 +103,9 @@ export default function Settings() {
           <Model />
         </label>
         <small>
-          Cloud models receive your question, recent context and retrieved
-          passages. Source excerpts keep the original language.
+          Study guides use prepared English explanations for listed questions
+          and source excerpts for other topics. Live cloud models receive your
+          question, recent context and retrieved passages.
         </small>
         <div className="between">
           {dark ? "Dark" : "Light"} theme

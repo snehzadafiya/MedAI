@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     llm_provider: Literal["gemini", "openai", "ollama"] = "gemini"
     llm_model: str = ""
     google_api_key: str = ""
+    gemini_live_chat: bool = False
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
     gemini_model: str = "gemini-flash-latest"
@@ -71,7 +72,7 @@ class Settings(BaseSettings):
         if self.llm_model:
             models[self.llm_provider] = self.llm_model
         enabled = {
-            "gemini": self.google_api_key,
+            "gemini": self.google_api_key if self.gemini_live_chat else "",
             "openai": self.openai_api_key,
             "ollama": self.ollama_base_url,
         }

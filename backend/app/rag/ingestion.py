@@ -14,6 +14,7 @@ from app.db.session import Session
 from app.models import Chunk, Document, DocumentFile
 from app.rag.chunking import clean, split_pages
 from app.rag.embeddings import embed
+from app.rag.guides import GUIDE_HASH, guide_text
 
 # Serialize access to MuPDF. Never use a user-provided filename as a path.
 pdf_pool = ThreadPoolExecutor(max_workers=1)
@@ -118,6 +119,8 @@ async def index(key):
             if hashlib.sha256(raw).hexdigest() != doc.file_hash:
                 raise ValueError("File changed")
             _, pages = await parse(raw)
+            if doc.file_hash == GUIDE_HASH:
+                pages = guide_text(pages)
             parts = await asyncio.to_thread(split_pages, pages)
             for i in range(0, len(parts), cfg.batch_size):
                 batch = parts[i : i + cfg.batch_size]

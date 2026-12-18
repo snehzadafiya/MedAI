@@ -13,3 +13,26 @@ The CDC, ATSDR, HHS and U.S. Government do not endorse MedAI. See the [CDC reuse
 The emergency rules also draw on [MedlinePlus guidance on breathing difficulty](https://www.medlineplus.gov/ency/article/003075.htm). They are deliberately conservative heuristics. No diagnostic accuracy is established.
 
 Review every new PDF for accuracy, currency, jurisdiction, personal data, licensing and hostile instructions. Record the specific source URL and permission when uploading. A source field is a record of what the uploader asserted, not verification by the software.
+
+## Health Guide
+
+The [18-page guide](sample_documents/health-guide.pdf) contains original MedAI explanations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CDC pages are sources for the facts. The guide includes no agency images or logos. The CDC, ATSDR, HHS and U.S. Government do not endorse MedAI. Page links appear in both the PDF and chat history. The following sources were checked in December 2026.
+
+| Guide page | Topic | CDC source |
+| --- | --- | --- |
+| 1, 2, 3 | Diabetes | [Diabetes Basics](https://www.cdc.gov/diabetes/about/index.html) |
+| 4 | Diabetes | [Symptoms of Diabetes](https://www.cdc.gov/diabetes/signs-symptoms/index.html) |
+| 5 | Heart health | [About High Blood Pressure](https://www.cdc.gov/high-blood-pressure/about/index.html) |
+| 6 | Heart health | [About Cholesterol](https://www.cdc.gov/cholesterol/about/index.html) |
+| 7 | Kidney health | [Chronic Kidney Disease Basics](https://www.cdc.gov/kidney-disease/about/index.html) |
+| 8 | Lung health | [About Asthma](https://www.cdc.gov/asthma/about/index.html) |
+| 9 | Respiratory infections | [About Common Cold](https://www.cdc.gov/common-cold/about/index.html) |
+| 10, 11 | Respiratory infections | [About Influenza](https://www.cdc.gov/flu/about/index.html) |
+| 12 | Medicines | [Healthy Habits — Antibiotic Do's and Don'ts](https://www.cdc.gov/antibiotic-use/about/index.html) |
+| 13 | Nutrition | [Tips for Healthy Eating for a Healthy Weight](https://www.cdc.gov/healthy-weight-growth/healthy-eating/index.html) |
+| 14 | Physical activity | [About Physical Activity](https://www.cdc.gov/physical-activity/php/about/index.html) |
+| 15, 16 | Mosquito-borne illness | [About Dengue](https://www.cdc.gov/dengue/about/index.html) |
+| 17 | Mosquito-borne illness | [About Malaria](https://www.cdc.gov/malaria/about/index.html) |
+| 18 | Tuberculosis | [About Tuberculosis](https://www.cdc.gov/tb/about/index.html) |
+
+The page register is [guides.json](guides.json). Rebuild with `python scripts/build_guide.py` using ReportLab. Verify the PDF, the links and the generated output before release. Refreshing the PDF creates a new document hash. Retire obsolete versions through the admin dashboard.

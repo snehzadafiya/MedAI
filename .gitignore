@@ -31,3 +31,5 @@ coverage/
 *.safetensors
 *.pdf
 !data/sample_documents/health-basics.pdf
+!data/sample_documents/health-guide.pdf
+lessons.draft.json

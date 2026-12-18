@@ -176,6 +176,56 @@
   width: 31px;
   height: 31px;
 }
+.guide-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px auto 0;
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--teal);
+  font: 650 14px var(--font);
+}
+.guide-list {
+  max-height: 46dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.guide-list button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 550;
+}
+.guide-list small {
+  display: block;
+  color: var(--teal);
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.guide-list svg {
+  flex-shrink: 0;
+  color: var(--teal);
+}
+.guide-open:hover,
+.guide-list button:hover {
+  background: var(--pale);
+}
+.guide-note {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
 .messages,
 .compose {
   width: min(92%, 820px);

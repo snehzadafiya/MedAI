@@ -29,6 +29,7 @@ from app.services import providers
 )
 async def test_http_protocol(monkeypatch, name, path, wire):
     monkeypatch.setattr(cfg, "google_api_key", secrets.token_urlsafe(16))
+    monkeypatch.setattr(cfg, "gemini_live_chat", True)
     monkeypatch.setattr(cfg, "openai_api_key", secrets.token_urlsafe(16))
     monkeypatch.setattr(cfg, "ollama_base_url", "http://localhost:11434")
 

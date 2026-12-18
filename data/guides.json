@@ -1,0 +1,110 @@
+[
+  {
+    "topic": "Diabetes",
+    "question": "What is diabetes?",
+    "answer": "Diabetes affects how the body uses glucose, a sugar that supplies energy. Insulin normally helps glucose move from the blood into cells. When the body makes too little insulin or responds poorly to it, glucose builds up in the blood.",
+    "url": "https://www.cdc.gov/diabetes/about/index.html"
+  },
+  {
+    "topic": "Diabetes",
+    "question": "How do type 1 and type 2 diabetes differ?",
+    "answer": "In type 1 diabetes, an immune reaction stops the body from making the insulin it needs. In type 2 diabetes, the body has trouble using insulin effectively. Both can raise blood sugar. Age alone does not distinguish the two types.",
+    "url": "https://www.cdc.gov/diabetes/about/index.html"
+  },
+  {
+    "topic": "Diabetes",
+    "question": "What is prediabetes?",
+    "answer": "Prediabetes means blood sugar is above the usual range but below the level used to diagnose type 2 diabetes. It increases the chance of developing type 2 diabetes, heart disease and stroke.",
+    "url": "https://www.cdc.gov/diabetes/about/index.html"
+  },
+  {
+    "topic": "Diabetes",
+    "question": "What symptoms can diabetes cause?",
+    "answer": "Possible signs of diabetes include unusual thirst, frequent urination, increased hunger, tiredness, blurry vision and unintended weight loss. Some people initially notice nothing. Symptoms alone cannot establish whether someone has diabetes.",
+    "url": "https://www.cdc.gov/diabetes/signs-symptoms/index.html"
+  },
+  {
+    "topic": "Heart health",
+    "question": "What is high blood pressure?",
+    "answer": "Blood pressure describes how hard blood pushes against artery walls. When that pressure stays too high over time, the condition is called hypertension. Readings can vary during the day. Many people feel well even with high blood pressure, so measurement matters.",
+    "url": "https://www.cdc.gov/high-blood-pressure/about/index.html"
+  },
+  {
+    "topic": "Heart health",
+    "question": "How do LDL and HDL cholesterol differ?",
+    "answer": "The liver makes cholesterol, which helps the body produce hormones. High LDL cholesterol can contribute to plaque forming inside arteries. Higher HDL cholesterol is associated with a lower risk of heart disease and stroke. A blood test can measure both.",
+    "url": "https://www.cdc.gov/cholesterol/about/index.html"
+  },
+  {
+    "topic": "Kidney health",
+    "question": "What is chronic kidney disease?",
+    "answer": "Healthy kidneys filter waste and excess fluid from blood. In chronic kidney disease (CKD), damage makes this filtering less effective. Waste and fluid can build up. Clinicians check kidney health with blood and urine tests.",
+    "url": "https://www.cdc.gov/kidney-disease/about/index.html"
+  },
+  {
+    "topic": "Lung health",
+    "question": "What is asthma?",
+    "answer": "Asthma is a long-term lung condition that can affect children and adults. During a flare, swelling narrows the airways and makes it harder for air to pass through. A person may wheeze or cough, especially at night or early in the morning.",
+    "url": "https://www.cdc.gov/asthma/about/index.html"
+  },
+  {
+    "topic": "Respiratory infections",
+    "question": "What causes the common cold?",
+    "answer": "Many different viruses can infect the upper airways and cause a common cold. A stuffy or runny nose, sneezing, a sore throat and a cough are typical. Symptoms often peak after two or three days. Most colds last less than a week.",
+    "url": "https://www.cdc.gov/common-cold/about/index.html"
+  },
+  {
+    "topic": "Respiratory infections",
+    "question": "What are common flu symptoms?",
+    "answer": "Influenza, or flu, often starts abruptly with fatigue, aching muscles, a headache and a cough. Some people have chills or a fever, but flu can occur without fever. Other infections can cause similar symptoms.",
+    "url": "https://www.cdc.gov/flu/about/index.html"
+  },
+  {
+    "topic": "Respiratory infections",
+    "question": "How does flu spread?",
+    "answer": "Influenza viruses infect the nose, throat and sometimes the lungs. People with flu release droplets when they talk, cough or sneeze. These droplets are a major route of spread. Vaccination can reduce the risk of flu and serious complications.",
+    "url": "https://www.cdc.gov/flu/about/index.html"
+  },
+  {
+    "topic": "Medicines",
+    "question": "Why do antibiotics not work for colds and flu?",
+    "answer": "Antibiotics treat certain infections caused by bacteria. The common cold and flu are caused by viruses, so antibiotics do not treat them. Even some bacterial infections clear without antibiotics. Unnecessary use can cause side effects and contribute to resistance.",
+    "url": "https://www.cdc.gov/antibiotic-use/about/index.html"
+  },
+  {
+    "topic": "Nutrition",
+    "question": "What does a balanced diet include?",
+    "answer": "A varied eating pattern includes vegetables, fruit, whole grains, healthy fats and protein sources. Options for protein include beans, peas, soy, nuts, seeds, eggs and fish. Healthy eating patterns are associated with lower risks of heart disease and type 2 diabetes.",
+    "url": "https://www.cdc.gov/healthy-weight-growth/healthy-eating/index.html"
+  },
+  {
+    "topic": "Physical activity",
+    "question": "What are the benefits of regular exercise?",
+    "answer": "Regular physical activity supports healthy aging. Active people are less likely to develop conditions such as heart disease, type 2 diabetes and some cancers. Physical activity can also help people manage some long-term health conditions.",
+    "url": "https://www.cdc.gov/physical-activity/php/about/index.html"
+  },
+  {
+    "topic": "Mosquito-borne illness",
+    "question": "How does dengue spread?",
+    "answer": "Mosquito bites transmit dengue viruses to people. Four related types of virus cause dengue, and infection is possible more than once. Symptoms can start within two weeks of a bite from an infected mosquito.",
+    "url": "https://www.cdc.gov/dengue/about/index.html"
+  },
+  {
+    "topic": "Mosquito-borne illness",
+    "question": "What are common symptoms of dengue?",
+    "answer": "Dengue can cause fever with pain behind the eyes, aching muscles or joints, a rash, nausea or vomiting. Several illnesses can look similar. Symptoms alone cannot confirm dengue.",
+    "url": "https://www.cdc.gov/dengue/about/index.html"
+  },
+  {
+    "topic": "Mosquito-borne illness",
+    "question": "What causes malaria?",
+    "answer": "Malaria is caused by parasites usually transmitted through the bite of an infected mosquito. Early signs can include fever, chills, headache, muscle aches and fatigue. Suspected malaria needs prompt medical attention because the illness can become severe quickly.",
+    "url": "https://www.cdc.gov/malaria/about/index.html"
+  },
+  {
+    "topic": "Tuberculosis",
+    "question": "How do active and inactive TB differ?",
+    "answer": "Tuberculosis (TB) is a bacterial infection that often affects the lungs. In inactive or latent TB, a person carries the bacteria without symptoms and cannot pass them to others. Inactive infection can develop into active TB disease, which can cause illness and may spread to others.",
+    "url": "https://www.cdc.gov/tb/about/index.html"
+  }
+]

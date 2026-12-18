@@ -184,6 +184,7 @@ async def test_rag_and_admin(clients, monkeypatch):
     assert len(detail["chunks"]) == 4
     assert len((await embed(["handwashing"]))[0]) == cfg.embedding_dimension
     monkeypatch.setattr(cfg, "google_api_key", secrets.token_hex())
+    monkeypatch.setattr(cfg, "gemini_live_chat", True)
 
     async def fake(*args):
         yield "Wash hands with soap [1]."
@@ -221,3 +222,51 @@ async def test_rag_and_admin(clients, monkeypatch):
         assert not await s.scalar(
             select(DocumentFile.id).where(DocumentFile.document_id == key)
         )
+
+
+async def test_guides_and_private_chat(clients, monkeypatch):
+    from app.rag import guides
+    from app.seed import seed
+
+    a, _, people = clients
+    assert (await a.get(prefix + "/guides")).status_code == 401
+    await register(a, people)
+    monkeypatch.setattr(cfg, "google_api_key", secrets.token_hex())
+    monkeypatch.setattr(cfg, "gemini_live_chat", False)
+    monkeypatch.setattr(cfg, "ollama_base_url", "")
+    monkeypatch.setattr(cfg, "openai_api_key", "")
+
+    async def never(*args):
+        pytest.fail("Private content sent to a provider")
+        yield ""
+
+    monkeypatch.setattr(providers, "stream", never)
+    monkeypatch.setattr(guides, "LESSONS", {1: guides.PAGES[0]["answer"]})
+    options = (await a.get(prefix + "/providers")).json()
+    assert options["default"] == "education" and "gemini" not in options["models"]
+    doc = await seed(guides.GUIDE)
+    assert (await seed(guides.GUIDE)).id == doc.id
+    await index(doc.id)
+    entries = (await a.get(prefix + "/guides")).json()["questions"]
+    assert len(entries) == 18
+    for i, item in enumerate(entries, 1):
+        response = (
+            await a.post(
+                prefix + "/chat",
+                json={"question": item["question"], "provider": "education"},
+            )
+        ).json()
+        assert response["outcome"] == "answered", item["question"]
+        citation = response["citations"][0]
+        assert citation["page"] == i and citation["url"] == guides.PAGES[i - 1]["url"]
+        assert ("Gemini" in response["model_name"]) == (i == 1)
+    body = {"provider": "education", "question": "I have chest pain"}
+    assert (await a.post(prefix + "/chat", json=body)).json()["outcome"] == "urgent"
+    body["question"] = "Which treatment cures diabetes?"
+    assert (await a.post(prefix + "/chat", json=body)).json()[
+        "outcome"
+    ] == "unsupported"
+    body["question"] = "नींद"
+    await a.post(prefix + "/chat", json=body)
+    body["provider"] = "gemini"
+    assert (await a.post(prefix + "/chat", json=body)).status_code == 422

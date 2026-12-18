@@ -1,6 +1,7 @@
 import json
 import re
 
+from app.rag.guides import GUIDE_HASH, PAGES
 from app.rag.prompts import prompt
 from app.rag.safety import allowed, injection, notice
 from app.services import providers
@@ -11,9 +12,13 @@ async def search_text(provider, question, history):
         (m["content"] for m in reversed(history) if m["role"] == "user"), ""
     )
     query = question
-    if previous and (
-        len(question.split()) < 5
-        or re.search(r"\b(it|that|they|this|those)\b", question, re.IGNORECASE)
+    if (
+        previous
+        and not any(question == item["question"] for item in PAGES)
+        and (
+            len(question.split()) < 5
+            or re.search(r"\b(it|that|they|this|those)\b", question, re.IGNORECASE)
+        )
     ):
         query += " " + previous[:280]
     if re.search(r"[\u0900-\u097f\u0a80-\u0aff]", query) and provider != "extractive":
@@ -34,6 +39,16 @@ async def generate(provider, question, history, hits, language):
     if not hits or any(injection(h.text) for h in hits):
         return
     if provider == "extractive":
+        if hits[0].digest == GUIDE_HASH:
+            line = (
+                notice("excerpt", language)
+                + "\n\n"
+                + hits[0].text.split("?", 1)[-1].strip()
+                + " [1]"
+            )
+            if allowed(line, len(hits)):
+                yield line
+            return
         # Do not render PDF Markdown as links or fake citations.
         excerpt = re.sub(r"[\[\]<>*_#|~\x60]", " ", hits[0].text).strip()
         # Omit page furniture in the bundled handout. The citation always carries the complete passage.

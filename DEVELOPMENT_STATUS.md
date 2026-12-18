@@ -9,7 +9,19 @@
 | Compact runtime | Quantized MiniLM retrieved page 1 for “How much sleep do adults need?” |
 | Provider adapters | Mocked streaming responses from Gemini, OpenAI and Ollama |
 | Frontend | Registration, chat, citation links, history, mobile layouts and theme selection |
-| Deployment | Docker Compose configuration and Render Blueprint schema validation |
+| Deployment | Docker Compose configuration, Render Blueprint validation, [GitHub CI and image builds](https://github.com/snehzadafiya/MedAI/actions/runs/50034774528) |
+
+## Public deployment
+
+On December 18, 2026, [MedAI on Render](https://medai-snd2.onrender.com) deployed from `09fccc8` with Neon PostgreSQL. The first migration failed because asyncpg could not find a root certificate. Setting `PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt` in Render enabled full TLS verification using the installed CA bundle. The local cloud Dockerfile now includes this default for new deployments.
+
+Health, readiness, home, login, registration and chat routes returned HTTP 200. A synthetic account completed registration, sign-out, sign-in and refresh. The streaming endpoint answered the sleep question with a citation to Health Basics, page 1. Reloading the message history preserved the citation. The test conversation was deleted and the account signed out. One synthetic user named Deployment check remains in the database.
+
+## Health library update
+
+The local release adds the 18-page Health Guide and a searchable list of educational questions. Two documents indexed successfully with the compact runtime. A PostgreSQL integration test retrieved the expected page and source URL for all 18 fixed prompts. This measures exact questions, not unseen paraphrases. The test uses a mock prepared explanation, verifies privacy boundaries and checks that a treatment request receives no unsupported recommendation.
+
+The release needs publication and live verification. Gemini generation requires an eligible unbilled key and editorial review before the study guide appears. No visitor data is used in preparation.
 
 ## Retrieval quality
 
@@ -17,7 +29,7 @@ The [baseline evaluation](evaluation/REPORT.md) covers 15 cases using source exc
 
 ## Open work
 
-- Verify live provider responses and multilingual accuracy. Test the Docker images, hosted CI and public deployment.
+- Verify live generative provider responses and multilingual accuracy. The public service currently uses source excerpts only.
 - Expand the corpus and have qualified reviewers assess answers, citations and emergency handling.
 - Isolate PDF parsing, test backup restoration and monitor resource limits before increasing traffic.
 - Replace the process-local rate limiter before running multiple API replicas.

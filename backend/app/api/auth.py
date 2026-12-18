@@ -20,6 +20,7 @@ from app.core.security import (
     verify,
 )
 from app.models import RefreshSession, User
+from app.rag.guides import provider_options
 from app.schemas import Login, PasswordChange, Profile, PublicUser, Register
 
 router = APIRouter(tags=["Accounts"])
@@ -111,9 +112,4 @@ async def password(data: PasswordChange, user: Member, s: DB):
 
 @router.get("/providers")
 async def providers(user: Member):
-    return {
-        "models": {**settings.providers, "extractive": "Source excerpts"},
-        "default": settings.llm_provider
-        if settings.llm_provider in settings.providers
-        else next(iter(settings.providers), "extractive"),
-    }
+    return provider_options(settings)

@@ -2,6 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 
 from app.models import Chunk, Citation, Conversation, Document, Feedback, Message
+from app.rag.guides import source_url
 
 
 async def owned(s, user, key):
@@ -35,6 +36,7 @@ async def messages(s, chat_id, limit, offset):
             Document.title,
             Document.source_url,
             Chunk.content,
+            Document.file_hash,
         )
         .join(Chunk, Citation.document_chunk_id == Chunk.id)
         .join(Document, Chunk.document_id == Document.id)
@@ -42,13 +44,13 @@ async def messages(s, chat_id, limit, offset):
         .order_by(Citation.citation_index)
     )
     grouped = {}
-    for ref, page, title, url, excerpt in sources:
+    for ref, page, title, url, excerpt, digest in sources:
         grouped.setdefault(ref.message_id, []).append(
             dict(
                 index=ref.citation_index,
                 page=page,
                 title=title,
-                url=url,
+                url=source_url(digest, page, url),
                 score=ref.similarity_score,
                 excerpt=excerpt,
             )

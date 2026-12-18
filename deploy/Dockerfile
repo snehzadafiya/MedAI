@@ -9,7 +9,8 @@ FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
     ONNX_DIR=/srv/minilm STORE_PDFS_IN_DB=true CPU_THREADS=1 OPENBLAS_NUM_THREADS=1 \
     TOKENIZERS_PARALLELISM=false MAX_UPLOAD_SIZE_MB=4 BATCH_SIZE=1 \
-    STATIC_DIR=/srv/ui COOKIE_SECURE=true
+    STATIC_DIR=/srv/ui COOKIE_SECURE=true \
+    PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
 WORKDIR /srv/backend
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 ca-certificates \
     && rm -rf /var/lib/apt/lists/* && useradd --create-home --uid 10001 medai

@@ -36,7 +36,7 @@ export function Model() {
     >
       {Object.entries(providers.models).map(([k, v]) => (
         <option key={k} value={k}>
-          {k === "extractive" ? "Source excerpts" : k + " · " + v}
+          {k === "extractive" || k === "education" ? v : k + " · " + v}
         </option>
       ))}
     </select>

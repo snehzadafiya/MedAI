@@ -71,7 +71,9 @@ class Chat(Input):
             strip_whitespace=True, min_length=1, max_length=2000, pattern=r"^[^\x00]+$"
         ),
     ]
-    provider: Literal["gemini", "openai", "ollama", "extractive"] | None = None
+    provider: (
+        Literal["gemini", "openai", "ollama", "extractive", "education"] | None
+    ) = None
     language: Language | None = None
     document_id: UUID | None = None
     page_number: int | None = Field(None, ge=1)

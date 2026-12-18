@@ -38,6 +38,7 @@ import "../chat.css";
 import TopicCards from "../components/TopicCards";
 import { topics } from "../topics";
 import { Modal } from "../components/Modal";
+import { Guides } from "../components/Guides";
 const path = "/conversations";
 export default function Chat() {
   const { id } = useParams(),
@@ -448,6 +449,11 @@ export default function Chat() {
               <TopicCards
                 disabled={busy}
                 onChoose={(i) => ask(topics[i].question)}
+              />
+              <Guides
+                disabled={busy}
+                prepared={model === "education" && language === "en"}
+                choose={(q) => ask(q)}
               />
             </div>
           ) : (

@@ -39,9 +39,11 @@ def test_neon_url():
     ]
     env = {
         "RENDER_EXTERNAL_URL": "https://test.onrender.com/",
+        "GOOGLE_API_KEY": "blocked",
         "DATABASE_URL": "postgresql://test:example%2Fvalue@ep-test.neon.tech/db?sslmode=require&channel_binding=require",
     }
     configure(env)
+    assert not env["GOOGLE_API_KEY"]
     assert (
         env["DATABASE_URL"]
         == "postgresql+asyncpg://test:example%2Fvalue@ep-test.neon.tech/db?ssl=verify-full"
