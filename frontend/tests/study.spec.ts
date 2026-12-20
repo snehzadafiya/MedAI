@@ -37,13 +37,11 @@ test("private study uses a pass file, persists selection and can be locked", asy
   await page.setViewportSize({ width: 360, height: 780 });
   if (process.env.STUDY_SHOTS)
     await page.screenshot({ path: process.env.STUDY_SHOTS + "/mobile.png" });
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "test.key",
-      mimeType: "text/plain",
-      buffer: Buffer.from(randomBytes(32).toString("base64url") + "="),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "test.key",
+    mimeType: "text/plain",
+    buffer: Buffer.from(randomBytes(32).toString("base64url") + "="),
+  });
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Enable live Gemini" }).click();
   await expect(page.getByLabel("Model")).toHaveValue("study");
