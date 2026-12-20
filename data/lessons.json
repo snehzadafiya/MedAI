@@ -1,0 +1,24 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "source": "fbe3dc9de24e259332ea4c2adb31f1ccb7f3c6a5c3e59f92490749aea511804c",
+  "answers": [
+    "Diabetes affects how the body uses glucose for energy. Blood sugar rises when the body makes too little insulin or cannot use it effectively.",
+    "Type 1 diabetes involves an immune reaction that prevents insulin production. Type 2 diabetes occurs when the body struggles to use insulin effectively.",
+    "In prediabetes, blood sugar is higher than usual but below the threshold for type 2 diabetes. The risk of developing type 2 diabetes, heart disease and stroke increases.",
+    "Symptoms of diabetes include unusual thirst, frequent urination, and unintended weight loss. Some individuals experience no initial symptoms at all.",
+    "High blood pressure means force against artery walls remains consistently elevated. Routine measurement is necessary because many people feel no symptoms.",
+    "High LDL cholesterol can contribute to plaque in arteries. Higher HDL levels are linked to a lower risk of heart disease and stroke. A blood test can measure both.",
+    "Chronic kidney disease occurs when damaged kidneys fail to filter waste from the blood effectively. Clinicians use blood and urine tests to check kidney function.",
+    "Asthma is a long-term condition that causes airway swelling and narrowing. Common signs include wheezing and coughing during a flare.",
+    "Many viruses can cause a cold by infecting the upper airways. A runny nose and sore throat are common. Most colds last less than a week.",
+    "Flu symptoms often emerge abruptly with fatigue, muscle aches, and cough. Fever may occur but is not present in all cases.",
+    "Influenza viruses spread through respiratory droplets released by talking or coughing. Vaccination is an effective way to lower the risk of infection.",
+    "Antibiotics treat certain bacterial infections. Colds and flu are viral illnesses, so antibiotics do not work against them. Unnecessary use can cause side effects and contribute to resistance.",
+    "A balanced diet includes vegetables, fruit, whole grains, healthy fats and varied protein sources such as beans, fish or eggs. Healthy eating patterns are linked to lower risks of heart disease and type 2 diabetes.",
+    "Regular exercise supports healthy aging and is linked to a lower risk of heart disease. Physical activity can also help manage some long-term conditions.",
+    "Infected mosquitoes transmit dengue viruses through bites. Symptoms can appear within two weeks of a bite.",
+    "Dengue can cause fever, joint pain and a rash. Other illnesses can cause similar symptoms, so these signs alone cannot confirm dengue.",
+    "Malaria usually spreads when infected mosquitoes transmit parasites through a bite. Suspected malaria needs prompt medical attention because it can become severe quickly.",
+    "People with inactive tuberculosis carry TB bacteria without symptoms and cannot spread the infection. Inactive TB can develop into active disease, which may cause illness and spread to others."
+  ]
+}
