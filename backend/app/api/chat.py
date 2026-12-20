@@ -102,6 +102,15 @@ async def prepare(s, user, data, request):
         for m in reversed(prior)
         if m.outcome in (None, "answered") and not triage(m.content)
     ]
+    if key:
+        # Never jump back across an unanswered, rejected or interrupted turn.
+        # A previous assistant answer can mention an emergency in its source.
+        latest = prior[0] if prior else None
+        history = (
+            [{"sources": latest.study_sources}]
+            if latest and latest.role == "assistant" and latest.outcome == "answered"
+            else []
+        )
     await s.commit()
     return events(
         s,
@@ -149,8 +158,12 @@ async def events(s, c, data, provider, language, history, replace, key=None):
                             if used == "study"
                             else "Source excerpts"
                         )
-                        content += line
-                        yield {"type": "delta", "text": line}
+                        if used == "extractive" and content:
+                            content = line
+                            yield {"type": "reset", "text": line}
+                        else:
+                            content += line
+                            yield {"type": "delta", "text": line}
                 outcome = "answered" if content else "unsupported"
             elif not outcome:
                 query = await search_text(provider, data.question, history)
@@ -180,6 +193,7 @@ async def events(s, c, data, provider, language, history, replace, key=None):
         await s.rollback()
         await s.refresh(c)
         outcome = "error"
+        model = used = None
         content = ""
     if not content:
         content = notice(outcome, language)

@@ -25,7 +25,9 @@ Gemini 3.1 Flash-Lite generated 18 drafts from the fixed public questions and su
 
 The [live service](https://medai-snd2.onrender.com) previously deployed [commit 2867c21](https://github.com/snehzadafiya/MedAI/commit/2867c21fea0e30fddf70968ad73ac9ba6080acfd). Both [GitHub verification jobs](https://github.com/snehzadafiya/MedAI/actions/runs/50594172714) passed. Render required a manual deployment from main. Verify the active commit after future pushes.
 
-The private demo adds 1,017 MedlinePlus topics, owner pass file access and live Gemini 3.1 Flash-Lite generation. Local verification included 43 backend tests, 5 frontend unit tests, the production build and browser tests with a simulated unlock. Three real Gemini requests covered migraine, a follow-up and comparison of two types of diabetes. This small check does not measure overall answer accuracy.
+The private demo adds 1,017 MedlinePlus topics, owner pass file access and live Gemini 3.1 Flash-Lite generation. Local verification included 46 backend tests, 5 frontend unit tests, the production build and browser tests with a simulated unlock. Three real Gemini requests covered migraine, a follow-up and comparison of two types of diabetes. This small check does not measure overall answer accuracy.
+
+On Render, the first live check retrieved the headache source but an interrupted diabetes answer caused a follow-up to pick up the older topic. Regression tests now cover topic changes, rejection of invalid citations, replacement of incomplete streams with labeled excerpts and clearing stale context after rejected turns. Retest provider behavior when changing models or source data.
 
 The public API returned the expected prepared answer, page and CDC link for all 18 fixed English questions over SSE. One saved chat was reloaded and its citation checked. Separate checks confirmed source excerpts for sleep, an evidence limitation for an unsupported treatment question and emergency guidance for an urgent scenario. The synthetic test conversations were cleared and the test user signed out. The account named Study guide deployment check remains.
 

@@ -18,7 +18,9 @@ Explain in plain language, with 2-5 short paragraphs or bullets. For a table inc
 Never provide personalized advice, doses, diagnoses, treatment instructions, links, quotations or a bibliography.
 Preserve uncertainty and urgent warnings. Use third person. If evidence is insufficient, return only UNSUPPORTED.
 End every nonempty line with its source number as [1] or [2] etc. Cite every factual table row in its last cell.
-For comparisons address each subject using its own source. No headings without citations."""
+For comparisons address each subject using its own source. No headings, introductions or standalone labels.
+Use one complete sentence per line with a citation before the newline, for example: A factual explanation [1].
+For different types use separate cited sentences, never a separate line introducing a list."""
 LANG = {"en": "English", "hi": "Hindi", "gu": "Gujarati"}
 
 
@@ -91,6 +93,13 @@ def safe_line(line, count):
     return True
 
 
+def heading(line):
+    """Discard uncited Markdown section labels without rendering them."""
+    return not re.search(r"[\[\]]", line) and bool(
+        re.fullmatch(r"(?:#{1,6} .{1,90}|\*\*[^*]{1,90}\*\*:?|[^.!?]{1,90}:)", line)
+    )
+
+
 async def stream_study(key, rows, labels, language):
     pending = ""
     header = ""
@@ -119,10 +128,12 @@ async def stream_study(key, rows, labels, language):
                     while "\n" in pending:
                         line, pending = pending.split("\n", 1)
                         line = line.strip()
-                        if not line:
+                        if not line or heading(line):
                             continue
                         if line == "UNSUPPORTED":
-                            return
+                            if not emitted:
+                                return
+                            raise ValueError()
                         if (
                             line.startswith("|")
                             and not header
@@ -143,7 +154,9 @@ async def stream_study(key, rows, labels, language):
                         emitted = True
                         header = ""
         if pending.strip() == "UNSUPPORTED":
-            return
+            if not emitted:
+                return
+            raise ValueError()
         if pending.strip():
             if not safe_line(header + pending, len(rows)):
                 raise ValueError()
@@ -152,8 +165,6 @@ async def stream_study(key, rows, labels, language):
         if not emitted:
             raise ValueError()
     except (ValueError, httpx.HTTPError, TimeoutError, KeyError, TypeError, IndexError):
-        if emitted:
-            raise ValueError("Incomplete response") from None
         # Never silently present a fallback as generated text.
         excerpt = re.split(r"(?<=[.!?])\s+", rows[0][0]["summary"])[:2]
         text = (
@@ -163,3 +174,5 @@ async def stream_study(key, rows, labels, language):
         )
         if allowed(text, 1):
             yield "extractive", text
+        elif emitted:
+            raise ValueError("Incomplete response") from None

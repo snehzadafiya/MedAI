@@ -50,3 +50,32 @@ async def test_gemini_stream_and_fallback(monkeypatch, status):
     parts = [p async for p in live.stream_study("test", rows, ["overview"], "en")]
     expected = "study" if status == 200 else "extractive"
     assert parts[0][0] == expected and "[1]" in parts[0][1]
+
+
+async def test_change_of_subject():
+    from app.rag.generator import search_text
+
+    history = [{"role": "user", "content": "causes of diabetes"}]
+    assert (
+        await search_text("extractive", "causes of headache", history)
+        == "causes of headache"
+    )
+
+
+@pytest.mark.parametrize("last,expected", [("B [1]", "study"), ("B [9]", "extractive")])
+async def test_live_sections_and_interrupted_answer(monkeypatch, last, expected):
+    def handle(req):
+        text = "A [1]\n\n**Types**\n" + last
+        data = {"candidates": [{"content": {"parts": [{"text": text}]}}]}
+        return httpx.Response(200, text="data: " + json.dumps(data) + "\n\n")
+
+    factory = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx,
+        "AsyncClient",
+        lambda **kw: factory(transport=httpx.MockTransport(handle), **kw),
+    )
+    rows = [(topics.catalog()[topics.named("diabetes")[0]], 0.9)]
+    parts = [p async for p in live.stream_study("test", rows, ["causes"], "en")]
+    assert [p[0] for p in parts] == ["study", expected]
+    assert "[9]" not in parts[-1][1]

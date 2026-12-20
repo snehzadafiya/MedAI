@@ -319,6 +319,20 @@ async def test_private_study(clients, monkeypatch):
         await a.get(prefix + "/conversations/" + body["conversation_id"] + "/messages")
     ).json()
     assert saved[-1]["citations"] == result["citations"]
+
+    async def incomplete(key, rows, labels, language):
+        assert rows[0][0]["title"] == "Diabetes"
+        yield "study", "Partial [1]"
+        yield "extractive", "Source excerpt [1]"
+
+    monkeypatch.setattr(live, "stream_study", incomplete)
+    body["question"] = "What causes diabetes?"
+    changed = (await a.post(prefix + "/chat", json=body)).json()
+    assert changed["content"] == "Source excerpt [1]"
+    assert changed["model_name"] == "Source excerpts"
+    assert "diabetes.html" in changed["citations"][0]["url"]
+    body["question"] = "What are its symptoms?"
+    assert (await a.post(prefix + "/chat", json=body)).json()["outcome"] == "answered"
     for q, expected in [
         ("I have chest pain", "urgent"),
         ("My diagnosis is unclear", "restricted"),
@@ -326,5 +340,15 @@ async def test_private_study(clients, monkeypatch):
     ]:
         body["question"] = q
         assert (await a.post(prefix + "/chat", json=body)).json()["outcome"] == expected
+
+    async def verify_no_stale_history(s, question, history):
+        assert not history
+        return [], []
+
+    monkeypatch.setattr(topics, "find", verify_no_stale_history)
+    body["question"] = "What are its symptoms?"
+    assert (await a.post(prefix + "/chat", json=body)).json()[
+        "outcome"
+    ] == "unsupported"
     await a.post(prefix + "/study/lock")
     assert (await a.post(prefix + "/chat", json=body)).status_code == 403

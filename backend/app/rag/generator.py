@@ -16,8 +16,14 @@ async def search_text(provider, question, history):
         previous
         and not any(question == item["question"] for item in PAGES)
         and (
-            len(question.split()) < 5
-            or re.search(r"\b(it|that|they|this|those)\b", question, re.IGNORECASE)
+            re.fullmatch(
+                r"(?:and |what about |what are the |what are its )?(?:why|how|symptoms?|causes?|prevention|risks?|more|examples?|explain|side effects)[?!. ]*",
+                question.strip(),
+                re.IGNORECASE,
+            )
+            or re.search(
+                r"\b(it|its|that|they|this|those|their)\b", question, re.IGNORECASE
+            )
         )
     ):
         query += " " + previous[:280]
