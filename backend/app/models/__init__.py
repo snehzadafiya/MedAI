@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
 from pgvector.sqlalchemy import Vector
@@ -33,6 +33,12 @@ class Updated(Created):
     )
 
 
+class StudyBudget(Base):
+    __tablename__ = "study_budgets"
+    day: M[date] = col(unique=True)
+    used: M[int]
+
+
 class User(Updated, Base):
     __tablename__ = "users"
     full_name: M[str]
@@ -41,6 +47,9 @@ class User(Updated, Base):
     role: M[str] = col(default="user")
     preferred_language: M[str] = col(default="en")
     active: M[bool] = col(default=True)
+    study_accepted: M[datetime | None]
+    study_day: M[date | None]
+    study_used: M[int] = col(default=0, server_default="0")
     __table_args__ = (CheckConstraint("role IN ('user','admin')"),)
 
 

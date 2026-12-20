@@ -39,12 +39,13 @@ import TopicCards from "../components/TopicCards";
 import { topics } from "../topics";
 import { Modal } from "../components/Modal";
 import { Guides } from "../components/Guides";
-import { PrivateStudy } from "../components/PrivateStudy";
+import { StudyAccess } from "../components/StudyAccess";
 const path = "/conversations";
 export default function Chat() {
   const { id } = useParams(),
     nav = useNavigate();
-  const { user, logout, draft, setDraft, model } = useSession();
+  const { user, logout, draft, setDraft, model, reload, providers } =
+    useSession();
   const [text, setText] = useState(draft),
     [open, setOpen] = useState(window.innerWidth > 800),
     [profile, setProfile] = useState(false),
@@ -240,6 +241,7 @@ export default function Chat() {
         setText(question);
       }
     } finally {
+      if (model === "study") void reload().catch(() => {});
       if (abort.current === controller && active.current === id) {
         setBusy(false);
         setVersion((n) => n + 1);
@@ -408,7 +410,6 @@ export default function Chat() {
           </div>
           <div className="flex items-center gap-1">
             <Model />
-            <PrivateStudy compact />
             {id && (
               <button
                 title="Export"
@@ -448,7 +449,9 @@ export default function Chat() {
                 What would you <em>like to know?</em>
               </h1>
               <p>
-                {model === "study"
+                {model === "study" &&
+                providers.quota?.remaining &&
+                providers.quota.shared_available
                   ? "Live Gemini · Ask about a health topic or compare two conditions. Leave out personal details."
                   : "Ask a general health question without personal details."}
               </p>
@@ -520,6 +523,7 @@ export default function Chat() {
           )}
         </section>
         <div className="compose">
+          {providers.study_available && <StudyAccess />}
           <ErrorBox text={error} />
           <div className="composer">
             <textarea

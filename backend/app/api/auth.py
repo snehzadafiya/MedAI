@@ -22,7 +22,7 @@ from app.core.security import (
 from app.models import RefreshSession, User
 from app.rag.guides import provider_options
 from app.schemas import Login, PasswordChange, Profile, PublicUser, Register
-from app.services.study_access import COOKIE, available, credential
+from app.services.study_access import credential, quota
 
 router = APIRouter(tags=["Accounts"])
 
@@ -86,7 +86,7 @@ async def logout(s: DB, request: Request, response: Response):
             session.revoked_at = now()
         await s.commit()
     response.delete_cookie("refresh", path=cookie_path)
-    response.delete_cookie(COOKIE, path="/api/v1")
+    response.delete_cookie("medai_study", path="/api/v1")
 
 
 @router.get("/auth/me", response_model=PublicUser)
@@ -113,11 +113,14 @@ async def password(data: PasswordChange, user: Member, s: DB):
 
 
 @router.get("/providers")
-async def providers(user: Member, request: Request):
+async def providers(user: Member, request: Request, s: DB):
     options = provider_options(settings)
-    if available(request):
-        options["private_study"] = True
-        if credential(request, user.id):
+    options["models"]["library"] = "MedlinePlus"
+    options["study_enabled"] = bool(user.study_accepted)
+    options["study_available"] = bool(credential(request))
+    if options["study_available"]:
+        options["quota"] = await quota(s, user)
+        if user.study_accepted:
             options["models"]["study"] = "Gemini · live"
             options["default"] = "study"
     return options

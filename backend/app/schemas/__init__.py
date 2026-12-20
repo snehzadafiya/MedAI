@@ -72,7 +72,10 @@ class Chat(Input):
         ),
     ]
     provider: (
-        Literal["gemini", "openai", "ollama", "extractive", "education", "study"] | None
+        Literal[
+            "gemini", "openai", "ollama", "extractive", "education", "study", "library"
+        ]
+        | None
     ) = None
     language: Language | None = None
     document_id: UUID | None = None

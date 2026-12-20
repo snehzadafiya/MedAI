@@ -29,5 +29,12 @@ export type Message = {
 export type Providers = {
   models: Record<string, string>;
   default: string;
-  private_study?: boolean;
+  study_available?: boolean;
+  study_enabled?: boolean;
+  quota?: {
+    limit: number;
+    remaining: number;
+    resets_at: string;
+    shared_available: boolean;
+  };
 };

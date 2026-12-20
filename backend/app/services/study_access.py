@@ -1,79 +1,114 @@
-"""Developer-only live study access. No raw Gemini credential enters the browser."""
-
-import base64
-import hashlib
-from uuid import UUID
+"""Account opt-in and atomic quotas for the educational Gemini service."""
 
 from cryptography.fernet import Fernet, InvalidToken
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import Field, SecretStr
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import StrictBool
+from sqlalchemy import case, select, text, update
+from sqlalchemy.dialects.postgresql import insert
 
 from app.core.config import settings as cfg
-from app.core.security import Member, check_origin
+from app.core.security import DB, Member, check_origin, now
+from app.db.session import Session
+from app.models import StudyBudget, User
+from app.rag.topics import catalog
 from app.schemas import Input
 
-router = APIRouter(tags=["Private study"])
-COOKIE = "medai_study"
-LIFETIME = 8 * 3600
+router = APIRouter(tags=["Study access"])
+LIMIT = 5
+# Use the database clock and timezone rules across all web workers, including DST.
+CLOCK = text("""SELECT day, (day + 1)::timestamp AT TIME ZONE 'America/Los_Angeles' AS reset
+FROM (SELECT (statement_timestamp() AT TIME ZONE 'America/Los_Angeles')::date AS day) AS quota""")
 
 
-class Unlock(Input):
-    code: SecretStr = Field(min_length=44, max_length=44)
-    confirmed: bool
+class Consent(Input):
+    adult: StrictBool
+    professional: StrictBool
+    india: StrictBool
 
 
-def cipher():
-    return Fernet(
-        base64.urlsafe_b64encode(
-            hashlib.sha256(("study-session:" + cfg.jwt_secret_key).encode()).digest()
-        )
-    )
-
-
-def unlock_key(code):
+def credential(request):
+    if request.headers.get("cf-ipcountry", "").upper() != "IN":
+        return None
+    if not cfg.study_server_key or not cfg.study_envelope:
+        return None
     try:
-        return Fernet(code).decrypt(cfg.study_envelope.encode()).decode("ascii")
+        return (
+            Fernet(cfg.study_server_key)
+            .decrypt(cfg.study_envelope.encode())
+            .decode("ascii")
+        )
     except (InvalidToken, ValueError, TypeError):
         return None
 
 
-def available(request):
-    return (
-        bool(cfg.study_envelope)
-        and request.headers.get("cf-ipcountry", "IN").upper() == "IN"
+async def quota(s, user):
+    day, reset = (await s.execute(CLOCK)).one()
+    total = await s.scalar(select(StudyBudget.used).where(StudyBudget.day == day)) or 0
+    used = user.study_used if user.study_day == day else 0
+    return dict(
+        limit=LIMIT,
+        remaining=max(0, LIMIT - used),
+        resets_at=reset,
+        shared_available=total < cfg.study_daily_budget,
     )
 
 
-def credential(request: Request, uid: UUID):
-    if not available(request) or COOKIE not in request.cookies:
-        return None
-    try:
-        payload = cipher().decrypt(request.cookies[COOKIE].encode(), ttl=LIFETIME)
-        if payload[:16] == uid.bytes:
-            return unlock_key(payload[16:])
-    except (InvalidToken, ValueError):
-        return None
-    return None
-
-
-@router.post("/study/unlock", dependencies=[Depends(check_origin)], status_code=204)
-async def unlock(data: Unlock, user: Member, request: Request, response: Response):
-    code = data.code.get_secret_value().encode()
-    if not data.confirmed or not available(request) or not unlock_key(code):
-        raise HTTPException(
-            403, "Private study unavailable. Verify eligibility and your pass file."
+async def reserve(uid):
+    """Reserve both counters or neither. Commit before opening the external stream."""
+    if not cfg.study_daily_budget:
+        return "shared"
+    async with Session() as s:
+        day, _ = (await s.execute(CLOCK)).one()
+        global_slot = (
+            insert(StudyBudget)
+            .values(day=day, used=1)
+            .on_conflict_do_update(
+                index_elements=[StudyBudget.day],
+                set_={"used": StudyBudget.used + 1},
+                where=StudyBudget.used < cfg.study_daily_budget,
+            )
+            .returning(StudyBudget.used)
         )
-    response.set_cookie(
-        COOKIE,
-        cipher().encrypt(user.id.bytes + code).decode(),
-        max_age=LIFETIME,
-        path="/api/v1",
-        httponly=True,
-        secure=cfg.cookie_secure,
-        samesite="strict",
-    )
+        if await s.scalar(global_slot) is None:
+            return "shared"
+        prior = case((User.study_day == day, User.study_used), else_=0)
+        slot = (
+            update(User)
+            .where(
+                User.id == uid,
+                User.active.is_(True),
+                User.study_accepted.is_not(None),
+                prior < LIMIT,
+            )
+            .values(study_day=day, study_used=prior + 1, updated_at=User.updated_at)
+            .returning(User.study_used)
+        )
+        if await s.scalar(slot) is None:
+            return "personal"
+        await s.commit()
+        return None
 
 
-@router.post("/study/lock", dependencies=[Depends(check_origin)], status_code=204)
-async def lock(user: Member, response: Response):
-    response.delete_cookie(COOKIE, path="/api/v1")
+@router.post("/study/consent", dependencies=[Depends(check_origin)], status_code=204)
+async def consent(data: Consent, user: Member, request: Request, s: DB):
+    if not (data.adult and data.professional and data.india and credential(request)):
+        raise HTTPException(
+            403, "Live Gemini is limited to eligible adult professionals in India."
+        )
+    user.study_accepted = now()
+    await s.commit()
+
+
+@router.delete("/study/consent", dependencies=[Depends(check_origin)], status_code=204)
+async def withdraw(user: Member, s: DB):
+    user.study_accepted = None
+    await s.commit()
+
+
+@router.get("/study/topics")
+async def public_topics():
+    """Only the public summary edition is accessible to guests."""
+    return [
+        dict(title=r["title"], summary=r["summary"], url=r["url"], aliases=r["aliases"])
+        for r in catalog().values()
+    ]

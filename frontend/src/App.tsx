@@ -52,6 +52,19 @@ export default function App() {
     setUser(null);
     setDraft("");
   }
+  useEffect(() => {
+    if (!user || !providers.quota) return;
+    const refetch = () => void reload().catch(() => {});
+    const timer = setTimeout(
+      refetch,
+      Math.max(5000, Date.parse(providers.quota.resets_at) - Date.now() + 1000),
+    );
+    window.addEventListener("focus", refetch);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("focus", refetch);
+    };
+  }, [user, providers]);
   async function logout() {
     await api.post("/auth/logout");
     clear();

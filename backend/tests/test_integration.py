@@ -26,12 +26,12 @@ async def clients():
     people = []
     async with (
         AsyncClient(
-            transport=ASGITransport(app=app),
+            transport=ASGITransport(app=app, client=(str(uuid4()), 1234)),
             base_url="http://test",
             headers={"X-MedAI": "1"},
         ) as a,
         AsyncClient(
-            transport=ASGITransport(app=app),
+            transport=ASGITransport(app=app, client=(str(uuid4()), 1234)),
             base_url="http://test",
             headers={"X-MedAI": "1"},
         ) as b,
@@ -272,33 +272,32 @@ async def test_guides_and_private_chat(clients, monkeypatch):
     assert (await a.post(prefix + "/chat", json=body)).status_code == 422
 
 
-async def test_private_study(clients, monkeypatch):
+async def test_eligible_study(clients, monkeypatch):
     from cryptography.fernet import Fernet
 
     from app.rag import live, topics
-    from app.services.study_access import COOKIE
 
     a, b, people = clients
     await register(a, people)
     await register(b, people)
     code = Fernet.generate_key()
+    monkeypatch.setattr(cfg, "study_server_key", code.decode())
     monkeypatch.setattr(cfg, "study_envelope", Fernet(code).encrypt(b"test").decode())
     body = {"provider": "study", "question": "What causes migraine?"}
-    path = prefix + "/study/unlock"
+    path = prefix + "/study/consent"
+    payload = dict(adult=True, india=True, professional=True)
+    assert (await a.post(path, json=payload)).status_code == 403
+    a.headers["cf-ipcountry"] = "IN"
+    b.headers["cf-ipcountry"] = "IN"
     assert (await a.post(prefix + "/chat", json=body)).status_code == 403
-    assert (
-        await a.post(
-            path, json={"code": Fernet.generate_key().decode(), "confirmed": True}
-        )
-    ).status_code == 403
-    payload = {"code": code.decode(), "confirmed": True}
+    for field in payload:
+        assert (await a.post(path, json={**payload, field: False})).status_code == 403
     assert (
         await a.post(path, json=payload, headers={"cf-ipcountry": "GB"})
     ).status_code == 403
     unlock = await a.post(path, json=payload)
-    assert unlock.status_code == 204 and "HttpOnly" in unlock.headers["set-cookie"]
+    assert unlock.status_code == 204
     assert (await a.get(prefix + "/providers")).json()["default"] == "study"
-    b.cookies.set(COOKIE, a.cookies.get(COOKIE))
     assert (await b.post(prefix + "/chat", json=body)).status_code == 403
     async with Session() as session:
         await topics.seed_topics(session)
@@ -350,5 +349,71 @@ async def test_private_study(clients, monkeypatch):
     assert (await a.post(prefix + "/chat", json=body)).json()[
         "outcome"
     ] == "unsupported"
-    await a.post(prefix + "/study/lock")
+    await a.delete(path)
     assert (await a.post(prefix + "/chat", json=body)).status_code == 403
+
+
+async def test_daily_limit(clients, monkeypatch):
+    import asyncio
+    from datetime import date
+
+    from cryptography.fernet import Fernet
+    from sqlalchemy import update
+
+    from app.models import StudyBudget
+    from app.rag import live, topics
+    from app.services import study_access
+
+    code = Fernet.generate_key()
+    monkeypatch.setattr(cfg, "study_server_key", code.decode())
+    monkeypatch.setattr(cfg, "study_envelope", Fernet(code).encrypt(b"test").decode())
+    a, b, people = clients
+    assert len((await b.get(prefix + "/study/topics")).json()) > 1000
+    async with Session() as s:
+        await topics.seed_topics(s)
+        await s.execute(delete(StudyBudget))
+        await s.commit()
+    path = prefix + "/study/consent"
+    consent = dict(adult=True, professional=True, india=True)
+    for c in (a, b):
+        await register(c, people)
+        c.headers["cf-ipcountry"] = "IN"
+        assert (await c.post(path, json=consent)).status_code == 204
+    calls = []
+
+    async def fake(*args):
+        calls.append(1)
+        yield "study", "Example [1]"
+
+    monkeypatch.setattr(live, "stream_study", fake)
+    body = dict(provider="study", question="What causes asthma?")
+    for _ in range(5):
+        assert (await a.post(prefix + "/chat", json=body)).json()[
+            "outcome"
+        ] == "answered"
+    await a.delete(prefix + "/conversations")
+    await a.delete(path)
+    await a.post(path, json=consent)
+    assert (await a.get(prefix + "/providers")).json()["quota"]["remaining"] == 0
+    assert (await b.get(prefix + "/providers")).json()["quota"]["remaining"] == 5
+    assert (
+        "Daily Gemini limit" in (await a.post(prefix + "/chat/stream", json=body)).text
+    )
+    assert len(calls) == 5
+    async with Session() as s:
+        uid = await s.scalar(select(User.id).where(User.email == people[0]))
+        await s.execute(
+            update(User).where(User.id == uid).values(study_day=date(2020, 1, 1))
+        )
+        await s.commit()
+    assert (await a.get(prefix + "/providers")).json()["quota"]["remaining"] == 5
+    attempts = await asyncio.gather(*(study_access.reserve(uid) for _ in range(9)))
+    assert attempts.count(None) == 5
+    monkeypatch.setattr(cfg, "study_daily_budget", 10)
+    assert (
+        "shared Gemini" in (await b.post(prefix + "/chat", json=body)).json()["content"]
+    )
+    assert len(calls) == 5
+    async with Session() as s:
+        await s.execute(delete(StudyBudget))
+        await s.commit()

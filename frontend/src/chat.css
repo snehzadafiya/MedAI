@@ -195,21 +195,37 @@
   font-size: 14px;
   line-height: 1.55;
 }
-.study-access input[type="file"] {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  margin-top: 8px;
-  border-radius: 12px;
-  padding: 10px;
-  border: 1px solid var(--line);
-}
-.study-access input::file-selector-button {
+.study-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--pale);
   color: var(--teal);
+  padding: 7px 12px;
+  border-radius: 24px;
+  font-size: 12px;
   font-weight: 650;
-  padding-right: 10px;
-  cursor: pointer;
+  width: fit-content;
+}
+.study-pill:hover {
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+.compose > .study-pill {
+  margin: 0 auto 8px;
+}
+.study-meter {
+  display: flex;
+  gap: 3px;
+}
+.study-meter i {
+  width: 5px;
+  height: 11px;
+  border-radius: 4px;
+  background: var(--teal);
+  opacity: 0.2;
+}
+.study-meter i.full {
+  opacity: 1;
 }
 .study-access .study-check {
   display: flex;

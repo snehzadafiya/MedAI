@@ -19,7 +19,7 @@ from app.rag.retriever import retrieve
 from app.rag.safety import notice, triage
 from app.repositories.history import owned
 from app.schemas import Chat
-from app.services.study_access import credential
+from app.services.study_access import credential, reserve
 
 router = APIRouter(tags=["Chat"])
 
@@ -48,14 +48,15 @@ async def prepare(s, user, data, request):
     options = provider_options(cfg)
     provider = data.provider or options["default"]
     key = None
-    if provider == "study":
-        key = credential(request, user.id)
-        if not key:
-            raise HTTPException(403, "Unlock private Gemini again in Settings.")
+    if provider in ("study", "library"):
+        if provider == "study":
+            key = credential(request)
+            if not key or not user.study_accepted:
+                raise HTTPException(
+                    403, "Check Gemini eligibility in Settings or select MedlinePlus."
+                )
         if data.document_id or data.page_number:
-            raise HTTPException(
-                422, "Private study uses public MedlinePlus topics only."
-            )
+            raise HTTPException(422, "Study mode uses public MedlinePlus topics only.")
     elif provider not in options["models"]:
         raise HTTPException(422, "Model is not configured")
     if data.conversation_id:
@@ -97,12 +98,11 @@ async def prepare(s, user, data, request):
         dict(
             role=m.role,
             content=m.content[:700],
-            **({"sources": m.study_sources} if key else {}),
         )
         for m in reversed(prior)
         if m.outcome in (None, "answered") and not triage(m.content)
     ]
-    if key:
+    if provider in ("study", "library"):
         # Never jump back across an unanswered, rejected or interrupted turn.
         # A previous assistant answer can mention an emergency in its source.
         latest = prior[0] if prior else None
@@ -138,27 +138,32 @@ async def events(s, c, data, provider, language, history, replace, key=None):
     used = None
     rows = []
     labels = []
-    if key:
+    study = provider in ("study", "library")
+    if study:
         language = live.language_for(data.question, language)
         if not outcome and live.personal(data.question):
             outcome = "restricted"
     try:
         async with asyncio.timeout(cfg.request_timeout):
-            if key and not outcome:
+            if study and not outcome:
                 tick = monotonic()
                 rows, labels = await topics.find(s, data.question, history)
                 await s.commit()
                 retrieval_ms = round((monotonic() - tick) * 1000, 2)
                 if rows:
-                    async for used, line in live.stream_study(
-                        key, rows, labels, language
-                    ):
+                    reason = await reserve(c.user_id) if key else "library"
+                    stream = (
+                        live.excerpts(rows, reason)
+                        if reason
+                        else live.stream_study(key, rows, labels, language)
+                    )
+                    async for used, line in stream:
                         model = (
                             "Gemini 3.1 Flash-Lite · live"
                             if used == "study"
                             else "Source excerpts"
                         )
-                        if used == "extractive" and content:
+                        if not reason and used == "extractive" and content:
                             content = line
                             yield {"type": "reset", "text": line}
                         else:
@@ -218,7 +223,7 @@ async def events(s, c, data, provider, language, history, replace, key=None):
     s.add(answer)
     await s.flush()
     for i in sorted({int(v) for v in re.findall(r"\[(\d{1,3})\]", content)}):
-        if key:
+        if study:
             refs.append(live.reference(*rows[i - 1], i, labels))
             continue
         hit = hits[i - 1]
@@ -240,7 +245,7 @@ async def events(s, c, data, provider, language, history, replace, key=None):
                 excerpt=hit.text,
             )
         )
-    if key and refs:
+    if study and refs:
         answer.study_sources = refs
     await s.commit()
     yield dict(

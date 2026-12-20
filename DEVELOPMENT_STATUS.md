@@ -35,9 +35,13 @@ The public API returned the expected prepared answer, page and CDC link for all 
 
 The [baseline evaluation](evaluation/REPORT.md) covers 15 cases using source excerpts. The correct page ranked first for all seven answerable questions. Some additional results came from unrelated pages. The test corpus contains one handout, so these measurements say little about performance on a larger library.
 
+## Registered study access
+
+Migration 0004 adds account consent and usage counters independent of chat history. Signed-in adult professionals in India can opt in to five requests per Pacific day. A shared daily cap protects the project. MedlinePlus remains available after exhaustion and visitors can browse the public summaries without creating an account. The older pass-file UI has been retired.
+
 ## Open work
 
-- Evaluate multilingual accuracy and unseen questions. The public service offers prepared English explanations and source excerpts. Live model requests from visitor chat are disabled.
+- Evaluate multilingual accuracy and unseen questions. Monitor quota failures and account abuse. Age and professional purpose are self-declared.
 - Expand the corpus and have qualified reviewers assess answers, citations and emergency handling.
 - Isolate PDF parsing, test backup restoration and monitor resource limits before increasing traffic.
 - Replace the process-local rate limiter before running multiple API replicas.

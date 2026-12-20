@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Modal } from "../components/Modal";
-import { PrivateStudy } from "../components/PrivateStudy";
+import { StudyAccess } from "../components/StudyAccess";
 import {
   ArrowLeft,
   UserRound,
@@ -104,11 +104,11 @@ export default function Settings() {
           <Model />
         </label>
         <small>
-          Study guides use prepared explanations. Private Gemini generates a new
+          Study guides use prepared explanations. Live Gemini generates a new
           answer from public MedlinePlus summaries. Other connected cloud models
           may receive your question and recent context.
         </small>
-        <PrivateStudy />
+        <StudyAccess />
         <div className="between">
           {dark ? "Dark" : "Light"} theme
           <Theme />

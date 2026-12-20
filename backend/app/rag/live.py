@@ -100,6 +100,30 @@ def heading(line):
     )
 
 
+async def excerpts(rows, reason):
+    prefix = {
+        "personal": "Daily Gemini limit reached",
+        "shared": "Today's shared Gemini allowance is used up",
+        "library": "Source excerpt",
+    }[reason]
+    for n, (row, _) in enumerate(rows, 1):
+        sentences = re.split(r"(?<=[.!?])\s+", row["summary"])
+        passage = []
+        for sentence in sentences[:4]:
+            if not safe_line(f"{sentence} [{n}]", len(rows)):
+                break
+            passage.append(sentence)
+        summary = (
+            " ".join(passage)
+            or "Open the linked MedlinePlus topic for the original text."
+        )
+        text = f"**{row['title']}**\n\n{summary} [{n}]\n\n"
+        if not allowed(text, len(rows)):
+            text = f"Open the original MedlinePlus topic [{n}]\n\n"
+        yield "extractive", f"**{prefix} · MedlinePlus**\n\n" + text
+        prefix = "Source excerpt"
+
+
 async def stream_study(key, rows, labels, language):
     pending = ""
     header = ""

@@ -22,6 +22,7 @@ import { Brand, Theme, disclaimer } from "../components/Common";
 import { useSession } from "../context/session";
 import { Modal } from "../components/Modal";
 import TopicCards from "../components/TopicCards";
+import { Library } from "../components/Library";
 import { topics } from "../topics";
 import "./landing.css";
 
@@ -268,6 +269,7 @@ export default function Landing() {
             </button>
           </div>
           <TopicCards onChoose={setExample} />
+          <Library />
         </section>
         <section id="how" className="wrap walkthrough">
           <div>
