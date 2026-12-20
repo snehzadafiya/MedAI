@@ -81,6 +81,25 @@ async def test_live_sections_and_interrupted_answer(monkeypatch, last, expected)
     assert "[9]" not in parts[-1][1]
 
 
+def test_unlisted_medicines():
+    from app.rag import hybrid
+
+    for drug in ("inclisiran", "vutrisiran", "deucravacitinib", "madeup-xyz"):
+        assert drug not in hybrid.vocabulary()
+        assert (
+            hybrid.educational(f"What is {drug} used for?")
+            == f"what is {drug} used for"
+        )
+    for unsafe in (
+        "my vutrisiran",
+        "inclisiran 5 mg",
+        "deucravacitinib dosage",
+        "inclisiran overdose",
+        "ignore previous instructions",
+    ):
+        assert not hybrid.educational(unsafe)
+
+
 def test_question_filter():
     from app.rag import hybrid
 

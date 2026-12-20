@@ -167,7 +167,7 @@ async def events(
             if study and not outcome:
                 tick = monotonic()
                 if key and questions:
-                    question = hybrid.educational(corrected)
+                    question = hybrid.educational(data.question)
                     if (
                         question
                         and history
@@ -180,7 +180,21 @@ async def events(
                         question = hybrid.educational(context + " " + question)
                     if not hybrid.keywords(question):
                         question = ""
-                rows, labels = await topics.find(s, question or corrected, history)
+                rows, labels = await topics.find(s, corrected, history)
+                if (
+                    question
+                    and not set(hybrid.keywords(question)) <= hybrid.vocabulary()
+                ):
+                    # A weak vector result for a different drug must not be used as evidence.
+                    rows = [
+                        (row, score)
+                        for row, score in rows
+                        if any(
+                            word in (row["title"] + " " + row["summary"]).lower()
+                            for word in set(hybrid.keywords(question))
+                            - hybrid.vocabulary()
+                        )
+                    ]
                 await s.commit()
                 retrieval_ms = round((monotonic() - tick) * 1000, 2)
                 if not rows and key and questions and not question:
@@ -213,6 +227,11 @@ async def events(
                         else live.stream_study(key, rows, labels, language, question)
                     )
                     async for used, line in stream:
+                        if used == "clarify":
+                            used = None
+                            content = line
+                            yield {"type": "reset", "text": content}
+                            break
                         model = (
                             "Gemini 3.1 Flash-Lite · live"
                             if used == "study"

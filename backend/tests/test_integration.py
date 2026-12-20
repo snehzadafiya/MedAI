@@ -409,9 +409,18 @@ async def test_eligible_study(clients, monkeypatch):
     result = (await a.post(prefix + "/chat", json=body)).json()
     assert result["content"] == "General explanation" and not result["citations"]
     assert "google.com/search" in result["search_url"] and len(calls) == 1
+
+    async def medicine(key, rows, labels, language, question):
+        assert not rows and question == "what is inclisiran used for"
+        yield "study", "General explanation"
+
+    monkeypatch.setattr(live, "stream_study", medicine)
+    body["question"] = "What is inclisiran used for?"
+    result = (await a.post(prefix + "/chat", json=body)).json()
+    assert result["outcome"] == "answered" and not result["citations"]
     body["question"] = "I have chset pain"
     assert (await a.post(prefix + "/chat", json=body)).json()["outcome"] == "urgent"
-    assert len(calls) == 1
+    assert len(calls) == 2
     await a.delete(path)
     assert (await a.post(prefix + "/chat", json=body)).status_code == 403
 

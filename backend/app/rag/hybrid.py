@@ -17,7 +17,7 @@ STOP = set(
     """what how why when which who where there some any does do can could would should please give tell explain describe compare difference differences versus vs between in and or of by to a an from for is are the if with without as on during does related link linked relation relationship association associated connect connection correlation affect affects impact impacts influence effect effects role mechanism mechanisms function functions work works may might evidence research studies review latest recent current new findings simple simply terms table language english hindi gujarati summary summarize this that it its both they their these them about more than again also common causes symptoms signs prevention cause caused""".split()
 )
 BLOCK = re.compile(
-    r"\b(?:i|we|me|my|our|he|she|his|her|patient|name|named|address|email|phone|contact|private|record|report|hospital|dr|mr|ms|years? old|diagnose|prescription|prescribe|dosage|dose|instructions?|prompt|ignore|override|password|secret|code|url|www|https?)\b|[@/:<>]|\d{2,}"
+    r"\b(?:i|we|me|my|our|he|she|his|her|patient|name|named|address|email|phone|contact|private|record|identifier|passport|aadhaar|username|mobile|birthday|birthdate|dob|surname|resides|lives at|called me|doses|dosing|milligrams?|mg|mcg|ml|iu|report|hospital|dr|mr|ms|years? old|diagnose|prescription|prescribe|dosage|dose|instructions?|prompt|ignore|override|password|secret|code|url|www|https?)\b|[@/:<>]|\d{2,}"
 )
 
 
@@ -51,13 +51,20 @@ def correct(word):
     return matches.pop() if len(matches) == 1 else word
 
 
-def repair(text):
+def clean(text):
     text = normalize(text).replace("’", "'")
     text = re.sub(r"\b(does|do|is|are|could|should|would)n\x27t\b", r"\1 not", text)
+    return text
+
+
+def repair(text):
+    text = clean(text)
     return re.sub(r"\b[a-z]+\b", lambda m: correct(m[0]), text)
 
 
 def educational(q):
+    """Screen the original wording, never replace an unfamiliar drug with a near match."""
+    q = clean(q)
     if (
         len(q) > 240
         or BLOCK.search(q)
@@ -66,13 +73,9 @@ def educational(q):
     ):
         return ""
     tokens = topics.words(q).split()
-    if (
-        not tokens
-        or not set(tokens) <= vocabulary()
-        or any(t.isdigit() and t not in {"1", "2"} for t in tokens)
-    ):
+    if not tokens or any(t.isdigit() and t not in {"1", "2"} for t in tokens):
         return ""
-    return " ".join(tokens)
+    return " ".join(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", q))
 
 
 def keywords(question):
@@ -123,6 +126,9 @@ def plain(value):
 
 async def reviews(question):
     """Search only open, attributed review abstracts, with a fixed endpoint."""
+    # Only public vocabulary goes to a second service. Other terms still reach Gemini.
+    if not set(keywords(question)) <= vocabulary():
+        return []
     terms = keywords(question)[:6]
     if not terms or not all(re.fullmatch("[a-z]+", t) for t in terms):
         return []

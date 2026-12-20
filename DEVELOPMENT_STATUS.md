@@ -47,6 +47,10 @@ Registration now captures optional eligibility in one step. Each request recheck
 
 Migration 0005 preserves old consent and adds filtered question context. Eligible new signups can agree at registration. English spelling repair, Europe PMC review lookup and a general explanation fallback use the same 20-request daily allowance. Real API checks used public biology examples only. Automatic Google Search grounding was unavailable with the unbilled key. A manual Google link is available for uncited responses. Local verification passed 55 backend tests, 5 frontend tests and 6 browser tests.
 
+## Unlisted medicines (local test)
+
+Eligible users can ask general questions about medicines outside the topic vocabulary. Gemini receives screened wording with the original medicine spelling. Uncited explanations are labeled. In local tests two unlisted medicines received general answers, an invented name prompted clarification, and the dosage and overdose cases consumed no quota. The backend suite passed 59 tests. Clinical accuracy has not been validated.
+
 ## Open work
 
 - Evaluate multilingual accuracy and unseen questions. Monitor quota failures and account abuse. Age and professional purpose are self-declared.
