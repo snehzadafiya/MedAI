@@ -47,6 +47,18 @@ async def guides(s: DB, user: Member):
 async def prepare(s, user, data, request):
     options = provider_options(cfg)
     provider = data.provider or options["default"]
+    # Choose again on every request so location and consent changes take effect
+    # even in a tab that was opened before the change.
+    if not data.provider and not data.document_id and not data.page_number:
+        if user.study_accepted and credential(request):
+            provider = "study"
+        elif cfg.study_envelope and data.question not in {
+            *(item["question"] for item in PAGES),
+            "How much sleep do adults need?",
+            "How should I wash my hands?",
+            "What are common signs of stroke?",
+        }:
+            provider = "library"
     key = None
     if provider in ("study", "library"):
         if provider == "study":

@@ -20,7 +20,7 @@ MESSAGES = {
         "ઉપલબ્ધ દસ્તાવેજોમાં પૂરતા પુરાવા મળ્યા નથી. કૃપા કરીને વિષય સ્પષ્ટ કરો. વ્યક્તિગત સલાહ માટે તબીબને મળો.",
     ),
     "error": (
-        "The answer could not be completed. Please retry or switch provider.",
+        "The answer could not be completed. Please try again.",
         "उत्तर पूरा नहीं हो सका। फिर प्रयास करें।",
         "જવાબ પૂરો થઈ શક્યો નથી. ફરી પ્રયાસ કરો.",
     ),

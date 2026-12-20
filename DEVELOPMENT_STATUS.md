@@ -39,6 +39,10 @@ The [baseline evaluation](evaluation/REPORT.md) covers 15 cases using source exc
 
 Migration 0004 adds account consent and usage counters independent of chat history. Signed-in adult professionals in India can opt in to five requests per Pacific day. A shared daily cap protects the project. MedlinePlus remains available after exhaustion and visitors can browse the public summaries without creating an account. The older pass-file UI has been retired.
 
+## Automatic chat routing
+
+Registration now captures optional eligibility in one step. Each request rechecks consent and region. The server chooses the answer path and enforces daily limits. The chat shows medical references and omits provider controls. Existing accounts can manage consent in Settings.
+
 ## Open work
 
 - Evaluate multilingual accuracy and unseen questions. Monitor quota failures and account abuse. Age and professional purpose are self-declared.

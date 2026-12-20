@@ -24,6 +24,10 @@ export const Answer = memo(function Answer({
 }) {
   const [rating, setRating] = useState(m.rating),
     [copied, setCopied] = useState(false);
+  const answer = m.content.replace(
+    /^\*\*(?:(?:Daily Gemini limit reached|Today's shared Gemini allowance is used up|Source excerpt) · MedlinePlus|Gemini unavailable · MedlinePlus excerpt|From the indexed source|मूल स्रोत से अंश|મૂળ સ્રોતમાંથી અંશ)\*\*\s*/gm,
+    "",
+  );
   function withSources(children: ReactNode) {
     if (!m.citations.length) return children;
     return Children.map(children, (child) => {
@@ -68,7 +72,7 @@ export const Answer = memo(function Answer({
   }
   async function copy() {
     try {
-      await navigator.clipboard.writeText(m.content);
+      await navigator.clipboard.writeText(answer);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -100,7 +104,7 @@ export const Answer = memo(function Answer({
             disallowedElements={["img", "a"]}
             unwrapDisallowed
           >
-            {m.content}
+            {answer}
           </Markdown>
         </div>
         {m.citations.map((c) => (
@@ -110,9 +114,13 @@ export const Answer = memo(function Answer({
             key={c.index}
           >
             <summary>
-              <BookOpen size={16} />[{c.index}] {c.title}
-              {c.page ? " · p. " + c.page : ""} <ChevronDown size={17} />
+              <BookOpen size={16} /> Reference {c.index}{" "}
+              <ChevronDown size={17} />
             </summary>
+            <strong className="block px-4 pt-3">
+              {c.title}
+              {c.page ? " · p. " + c.page : ""}
+            </strong>
             <p className={c.page ? undefined : "study-source"}>{c.excerpt}</p>
             {!c.page && (
               <small>
@@ -147,7 +155,6 @@ export const Answer = memo(function Answer({
                 <RotateCcw />
               </button>
             )}
-            {m.model_name && <small>{m.model_name}</small>}
           </div>
         )}
       </div>

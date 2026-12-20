@@ -12,13 +12,13 @@ test("registration, citations, history, export, settings and login", async ({
   await page.locator("[name=password]").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("What would you like to know?")).toBeVisible();
-  await page.getByLabel("Model").selectOption("extractive");
+  await expect(page.getByLabel("Model")).toHaveCount(0);
   await page.getByRole("button", { name: "Browse health questions" }).click();
   await page.getByLabel("Search health library").fill("dengue");
   await page
     .getByRole("button", { name: /How does dengue spread/ })
     .click({ timeout: 60000 });
-  await expect(page.locator(".ref summary")).toContainText("Health Guide", {
+  await expect(page.locator(".ref strong")).toContainText("Health Guide", {
     timeout: 60000,
   });
   await page.reload();
@@ -30,7 +30,7 @@ test("registration, citations, history, export, settings and login", async ({
   await page
     .getByRole("button", { name: "How much sleep do adults need?" })
     .click();
-  await expect(page.locator(".ref summary")).toContainText("Health Basics", {
+  await expect(page.locator(".ref strong")).toContainText("Health Basics", {
     timeout: 60000,
   });
   await page.getByRole("button", { name: "Read source 1" }).click();

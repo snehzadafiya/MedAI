@@ -27,9 +27,15 @@ from app.services.study_access import credential, quota
 router = APIRouter(tags=["Accounts"])
 
 
+@router.get("/auth/registration-options")
+async def registration_options(request: Request):
+    return {"study_available": bool(credential(request))}
+
+
 @router.post("/auth/register", status_code=201)
-async def register(data: Register, s: DB, response: Response):
+async def register(data: Register, s: DB, response: Response, request: Request):
     user = User(
+        study_accepted=now() if data.study_eligible and credential(request) else None,
         email=data.email.lower(),
         full_name=data.full_name,
         password_hash=await hash_password(data.password),

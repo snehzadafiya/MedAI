@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, BookOpen, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, BookOpen, ChevronRight } from "lucide-react";
 import { Modal } from "./Modal";
 import { api, explain } from "../services/api";
 
@@ -7,11 +7,9 @@ type Guide = { topic: string; question: string; gemini: boolean };
 
 export function Guides({
   disabled,
-  prepared,
   choose,
 }: {
   disabled: boolean;
-  prepared: boolean;
   choose: (question: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -90,11 +88,7 @@ export function Guides({
                       <small>{item.topic}</small>
                       {item.question}
                     </span>
-                    {prepared && item.gemini ? (
-                      <Sparkles aria-label="Prepared with Gemini" size={17} />
-                    ) : (
-                      <ArrowUpRight size={17} />
-                    )}
+                    <ArrowUpRight size={17} />
                   </button>
                 ))}
                 {!filtered.length && (
@@ -104,9 +98,7 @@ export function Guides({
                 )}
               </div>
               <small className="guide-note">
-                {prepared && entries.some((e) => e.gemini)
-                  ? "Marked answers were prepared with Gemini using public sources. Your chat stays on MedAI."
-                  : "Choose a question to see an answer with a page reference."}
+                Choose a question to start a conversation.
               </small>
             </>
           )}

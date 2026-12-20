@@ -7,8 +7,6 @@ export const Session = createContext<{
   dark: boolean;
   toggle: () => void;
   providers: Providers;
-  model: string;
-  choose: (v: string) => void;
   draft: string;
   setDraft: (v: string) => void;
 }>(null!);

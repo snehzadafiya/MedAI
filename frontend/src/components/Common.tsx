@@ -26,24 +26,6 @@ export function Theme() {
 export function Busy() {
   return <LoaderCircle className="animate-spin" aria-label="Loading" />;
 }
-export function Model() {
-  const { model, choose, providers } = useSession();
-  return (
-    <select
-      aria-label="Model"
-      value={model}
-      onChange={(e) => choose(e.target.value)}
-    >
-      {Object.entries(providers.models).map(([k, v]) => (
-        <option key={k} value={k}>
-          {k === "extractive" || k === "education" || k === "study"
-            ? v
-            : k + " · " + v}
-        </option>
-      ))}
-    </select>
-  );
-}
 export const disclaimer =
   "MedAI provides educational information only. It cannot replace professional medical care.";
 export function ErrorBox({ text }: { text: string }) {

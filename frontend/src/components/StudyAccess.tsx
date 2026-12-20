@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Sparkles, BookOpen } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useSession } from "../context/session";
 import { api, explain } from "../services/api";
 import { Modal } from "./Modal";
 import { ErrorBox } from "./Common";
 
 export function StudyAccess() {
-  const { providers: p, reload, choose } = useSession();
+  const { providers: p, reload } = useSession();
   const [open, setOpen] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -14,12 +14,12 @@ export function StudyAccess() {
   const q = p.quota;
   const available = p.study_available;
   const status = !available
-    ? "Gemini availability"
+    ? "AI privacy"
     : !enabled
-      ? "Enable Gemini"
+      ? "Review AI eligibility"
       : !q?.remaining || !q.shared_available
-        ? "Using sources"
-        : q.remaining + " / " + q.limit + " Gemini requests left";
+        ? "Daily AI allowance used"
+        : q.remaining + " / " + q.limit + " AI requests left";
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -27,14 +27,12 @@ export function StudyAccess() {
     try {
       if (enabled) {
         await api.delete("/study/consent");
-        choose("library");
       } else {
         await api.post("/study/consent", {
           adult: true,
           india: true,
           professional: true,
         });
-        choose("study");
       }
       await reload();
       setOpen(false);
@@ -69,7 +67,7 @@ export function StudyAccess() {
       </button>
       {open && (
         <Modal
-          title="Gemini for study"
+          title="AI and privacy"
           close={() => {
             if (!busy) setOpen(false);
           }}
@@ -78,8 +76,8 @@ export function StudyAccess() {
             {available ? (
               <>
                 <p>
-                  Up to five free Gemini requests per account each day, subject
-                  to shared capacity. Regenerations and requests that fail after
+                  Up to five free AI requests per account each day, subject to
+                  shared capacity. Regenerations and requests that fail after
                   dispatch count too.
                 </p>
                 {q && (
@@ -100,14 +98,14 @@ export function StudyAccess() {
               </>
             ) : (
               <p>
-                Live Gemini requires an eligible connection in India. You can
+                AI assistance requires an eligible connection in India. You can
                 still search the MedlinePlus library.
               </p>
             )}
             {enabled ? (
               <p>
-                Turning off Gemini switches you to MedlinePlus. Your saved chats
-                and usage count stay the same.
+                Withdrawing consent stops AI requests. Your saved chats and
+                usage count stay the same.
               </p>
             ) : (
               available && (
@@ -133,22 +131,10 @@ export function StudyAccess() {
                 {busy
                   ? "Please wait…"
                   : enabled
-                    ? "Turn off Gemini"
-                    : "Start using Gemini"}
+                    ? "Withdraw consent"
+                    : "Confirm eligibility"}
               </button>
             )}
-            <button
-              type="button"
-              disabled={busy}
-              className="btn outline"
-              onClick={() => {
-                choose("library");
-                setOpen(false);
-              }}
-            >
-              <BookOpen size={16} />
-              Use MedlinePlus
-            </button>
           </form>
         </Modal>
       )}

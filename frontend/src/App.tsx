@@ -21,19 +21,14 @@ export default function App() {
     [loading, setLoading] = useState(true),
     [draft, setDraft] = useState("");
   const [providers, setProviders] = useState<Providers>({
-      models: {},
-      default: "",
-    }),
-    [model, setModel] = useState("");
+    models: {},
+    default: "",
+  });
   const nav = useNavigate();
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
-  function choose(v: string) {
-    localStorage.model = v;
-    setModel(v);
-  }
   async function reload() {
     const [profile, models] = await Promise.all([
       api.get("/users/profile"),
@@ -41,11 +36,6 @@ export default function App() {
     ]);
     setUser(profile.data);
     setProviders(models.data);
-    choose(
-      Object.hasOwn(models.data.models, localStorage.model)
-        ? localStorage.model
-        : models.data.default,
-    );
   }
   function clear() {
     setToken("");
@@ -98,8 +88,6 @@ export default function App() {
         dark,
         toggle: () => setDark(!dark),
         providers,
-        model,
-        choose,
         draft,
         setDraft,
       }}

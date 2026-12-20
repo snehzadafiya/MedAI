@@ -1,5 +1,5 @@
 import "./auth.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { api, setToken, explain } from "../services/api";
@@ -10,6 +10,17 @@ export default function Auth({ register }: { register: boolean }) {
     [show, setShow] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const [eligible, setEligible] = useState(false);
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    if (!register) return;
+    const abort = new AbortController();
+    api
+      .get("/auth/registration-options", { signal: abort.signal })
+      .then(({ data }) => setAvailable(data.study_available === true))
+      .catch(() => {});
+    return () => abort.abort();
+  }, [register]);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
@@ -17,7 +28,10 @@ export default function Auth({ register }: { register: boolean }) {
     try {
       const { data } = await api.post(
         register ? "/auth/register" : "/auth/login",
-        Object.fromEntries(new FormData(e.currentTarget)),
+        {
+          ...Object.fromEntries(new FormData(e.currentTarget)),
+          ...(register && available ? { study_eligible: eligible } : {}),
+        },
       );
       setToken(data.access_token);
       await reload();
@@ -99,6 +113,26 @@ export default function Auth({ register }: { register: boolean }) {
               </button>
             </div>
           </label>
+          {register && available && (
+            <div className="join-study">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={eligible}
+                  onChange={(e) => setEligible(e.target.checked)}
+                />
+                <span>
+                  I’m 18 or older, in India and evaluating MedAI professionally
+                  for education only.
+                </span>
+              </label>
+              <small>
+                Optional. Confirming includes up to five AI requests daily.
+                Google may review public passages and topic labels. Your
+                original question stays with MedAI.
+              </small>
+            </div>
+          )}
           <ErrorBox text={error} />
           <button disabled={busy} className="btn">
             {register ? "Create account" : "Log in"}{" "}

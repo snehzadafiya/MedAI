@@ -57,12 +57,13 @@ async def clients():
 prefix = "/api/v1"
 
 
-async def register(c, people):
+async def register(c, people, **options):
     email = f"{uuid4()}@example.org"
     people.append(email)
     payload = dict(email=email, password=secrets.token_urlsafe(18))
     r = await c.post(
-        prefix + "/auth/register", json=dict(**payload, full_name="Test User")
+        prefix + "/auth/register",
+        json=dict(**payload, full_name="Test User", **options),
     )
     assert r.status_code == 201, r.text
     c.headers["Authorization"] = "Bearer " + r.json()["access_token"]
@@ -270,6 +271,42 @@ async def test_guides_and_private_chat(clients, monkeypatch):
     await a.post(prefix + "/chat", json=body)
     body["provider"] = "gemini"
     assert (await a.post(prefix + "/chat", json=body)).status_code == 422
+
+
+async def test_automatic_study(clients, monkeypatch):
+    from cryptography.fernet import Fernet
+
+    from app.rag import live, topics
+
+    a, b, people = clients
+    code = Fernet.generate_key()
+    monkeypatch.setattr(cfg, "study_server_key", code.decode())
+    monkeypatch.setattr(cfg, "study_envelope", Fernet(code).encrypt(b"test").decode())
+    a.headers["cf-ipcountry"] = "IN"
+    for c, expected in ((a, True), (b, False)):
+        assert (await c.get(prefix + "/auth/registration-options")).json()[
+            "study_available"
+        ] is expected
+        await register(c, people, study_eligible=True)
+        assert (await c.get(prefix + "/providers")).json()["study_enabled"] is expected
+    async with Session() as s:
+        await topics.seed_topics(s)
+
+    async def fake(key, rows, labels, language):
+        yield "study", "Educational example [1]"
+
+    monkeypatch.setattr(live, "stream_study", fake)
+    body = {"question": "What causes migraine?"}
+    assert (await a.post(prefix + "/chat", json=body)).json()[
+        "content"
+    ] == "Educational example [1]"
+    a.headers["cf-ipcountry"] = "GB"
+    assert (await a.post(prefix + "/chat", json=body)).json()[
+        "model_name"
+    ] == "Source excerpts"
+    assert (await b.post(prefix + "/chat", json=body)).json()[
+        "model_name"
+    ] == "Source excerpts"
 
 
 async def test_eligible_study(clients, monkeypatch):

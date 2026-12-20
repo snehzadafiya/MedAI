@@ -2,7 +2,14 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StrictBool,
+    StringConstraints,
+)
 
 Name = Annotated[
     str,
@@ -26,6 +33,7 @@ class Login(Input):
 class Register(Login):
     password: Password
     full_name: Name
+    study_eligible: StrictBool = False
 
 
 class Profile(Input):

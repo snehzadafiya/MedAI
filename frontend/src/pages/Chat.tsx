@@ -17,17 +17,10 @@ import {
   ShieldCheck,
   ChevronUp,
   Languages,
-  BookOpen,
+  ChevronDown,
   CornerDownLeft,
 } from "lucide-react";
-import {
-  Brand,
-  Busy,
-  Theme,
-  Model,
-  ErrorBox,
-  disclaimer,
-} from "../components/Common";
+import { Brand, Busy, Theme, ErrorBox, disclaimer } from "../components/Common";
 import { Answer } from "../components/Answer";
 import { useSession } from "../context/session";
 import { api, explain, stream } from "../services/api";
@@ -39,13 +32,12 @@ import TopicCards from "../components/TopicCards";
 import { topics } from "../topics";
 import { Modal } from "../components/Modal";
 import { Guides } from "../components/Guides";
-import { StudyAccess } from "../components/StudyAccess";
+
 const path = "/conversations";
 export default function Chat() {
   const { id } = useParams(),
     nav = useNavigate();
-  const { user, logout, draft, setDraft, model, reload, providers } =
-    useSession();
+  const { user, logout, draft, setDraft, reload, providers } = useSession();
   const [text, setText] = useState(draft),
     [open, setOpen] = useState(window.innerWidth > 800),
     [profile, setProfile] = useState(false),
@@ -61,6 +53,14 @@ export default function Chat() {
     [title, setTitle] = useState("New chat"),
     [exporting, setExporting] = useState(false);
   const [language, setLanguage] = useState(user?.preferred_language || "en");
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 800px)");
+    function collapse() {
+      if (mobile.matches) setOpen(false);
+    }
+    mobile.addEventListener("change", collapse);
+    return () => mobile.removeEventListener("change", collapse);
+  }, []);
   const [change, setChange] = useState<{
     chat: Conversation;
     remove: boolean;
@@ -215,7 +215,6 @@ export default function Chat() {
         {
           question,
           conversation_id: id,
-          provider: model,
           language,
           regenerate: regen,
         },
@@ -241,7 +240,7 @@ export default function Chat() {
         setText(question);
       }
     } finally {
-      if (model === "study") void reload().catch(() => {});
+      if (providers.study_enabled) void reload().catch(() => {});
       if (abort.current === controller && active.current === id) {
         setBusy(false);
         setVersion((n) => n + 1);
@@ -409,7 +408,6 @@ export default function Chat() {
             <strong className="truncate">{id ? title : "New chat"}</strong>
           </div>
           <div className="flex items-center gap-1">
-            <Model />
             {id && (
               <button
                 title="Export"
@@ -449,11 +447,8 @@ export default function Chat() {
                 What would you <em>like to know?</em>
               </h1>
               <p>
-                {model === "study" &&
-                providers.quota?.remaining &&
-                providers.quota.shared_available
-                  ? "Live Gemini · Ask about a health topic or compare two conditions. Leave out personal details."
-                  : "Ask a general health question without personal details."}
+                Ask a general health question or compare two conditions. Leave
+                out personal details.
               </p>
               <TopicCards
                 disabled={busy}
@@ -461,7 +456,7 @@ export default function Chat() {
               />
               <Guides
                 disabled={busy}
-                prepared={model === "education" && language === "en"}
+
                 choose={(q) => ask(q)}
               />
             </div>
@@ -523,16 +518,16 @@ export default function Chat() {
           )}
         </section>
         <div className="compose">
-          {providers.study_available && <StudyAccess />}
           <ErrorBox text={error} />
-          <div className="composer">
+          <div className="ask-box">
             <textarea
               ref={textarea}
               aria-label="Message"
               rows={1}
               maxLength={2000}
               value={text}
-              placeholder="Ask a health question..."
+              placeholder="Ask a health question…"
+              aria-keyshortcuts="Enter Shift+Enter"
               aria-description="Chats are saved. Leave out personal information and medical records."
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
@@ -546,33 +541,31 @@ export default function Chat() {
                 }
               }}
             />
-            <div className="compose-tools between">
-              {model === "extractive" ? (
-                <span title="Read original text from the medical library">
-                  <BookOpen size={16} />
-                  Original source text
-                </span>
-              ) : (
-                <label className="quick-language">
-                  <Languages size={16} />
-                  <select
-                    aria-label="Answer language"
-                    value={language}
-                    disabled={busy}
-                    onChange={(e) => setLanguage(e.target.value)}
-                  >
-                    <option value="en">English</option>
-                    <option value="hi">हिन्दी</option>
-                    <option value="gu">ગુજરાતી</option>
-                  </select>
-                </label>
-              )}
-              <div className="flex gap-3 items-center">
+            <div className="ask-actions">
+              <label className="ask-lang">
+                <Languages size={17} aria-hidden />
+                <select
+                  aria-label="Answer language"
+                  value={language}
+                  disabled={busy}
+                  onChange={(e) => setLanguage(e.target.value)}
+                >
+                  <option value="en">English</option>
+                  <option value="hi">हिन्दी</option>
+                  <option value="gu">ગુજરાતી</option>
+                </select>
+                <ChevronDown size={14} aria-hidden />
+              </label>
+              <div className="ask-trailing">
                 {text.length > 1500 ? (
-                  <small>{text.length}/2000</small>
+                  <small aria-live="polite">{text.length} / 2000</small>
                 ) : (
-                  <span className="key-hint">
-                    Shift <CornerDownLeft size={13} /> for a new line
+                  <span className="ask-shortcut" aria-hidden>
+                    <kbd>Shift</kbd>
+                    <kbd>
+                      <CornerDownLeft size={13} />
+                    </kbd>
+                    New line
                   </span>
                 )}
                 {busy ? (

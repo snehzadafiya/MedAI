@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useSession } from "../context/session";
 import { api, explain } from "../services/api";
-import { ErrorBox, Model, Theme, Busy } from "../components/Common";
+import { ErrorBox, Theme, Busy } from "../components/Common";
 import "../workspace.css";
 import "../chat.css";
 export default function Settings() {
@@ -97,17 +97,8 @@ export default function Settings() {
       <section className="panel stack">
         <h2>
           <SlidersHorizontal />
-          Preferences on this device
+          Preferences and privacy
         </h2>
-        <label>
-          Answer provider
-          <Model />
-        </label>
-        <small>
-          Study guides use prepared explanations. Live Gemini generates a new
-          answer from public MedlinePlus summaries. Other connected cloud models
-          may receive your question and recent context.
-        </small>
         <StudyAccess />
         <div className="between">
           {dark ? "Dark" : "Light"} theme
