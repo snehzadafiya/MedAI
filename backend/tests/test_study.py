@@ -168,3 +168,21 @@ def test_question_meaning():
 
     q = hybrid.repair("Why doesn't the immune system attack the body?")
     assert hybrid.educational(q) == "why does not the immune system attack the body"
+
+
+@pytest.mark.parametrize("name", ["paracetamol", "acetaminophen", "paracetmol"])
+async def test_medicine_uses(name):
+    from app.rag import hybrid
+    from app.rag.safety import triage
+
+    q = hybrid.repair(name + " uses for which kind of medical disease")
+    assert hybrid.educational(q) == q
+    rows, labels = await topics.find(None, q, [])
+    assert not hybrid.difficult(q, rows)
+    assert q in json.dumps(live.payload(rows, labels, "en", q))
+    ref = live.reference(*rows[0], 1, labels)
+    assert ref["url"].startswith("https://www.fda.gov/") and "FDA" in ref["title"]
+    text = "".join([line async for _, line in live.excerpts(rows, "library")])
+    assert "pain" in text and "fever" in text and "MedlinePlus" not in text
+    assert triage("How much paracetamol should I take?") == "restricted"
+    assert triage("paracetamol overdose") == "urgent"

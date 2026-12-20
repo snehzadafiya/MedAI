@@ -72,6 +72,9 @@ test("registration, citations, history, export, settings and login", async ({
   await expect(page.locator(".welcome")).toBeVisible();
   await page.getByText("Test Reader").click();
   await page.getByText("Settings", { exact: true }).click();
+  await page.getByRole("button", { name: /AI and privacy/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByLabel("Preferred answer language").selectOption("hi");
   await page.getByText("Save profile").click();
   await expect(page.getByText("Profile saved")).toBeVisible();

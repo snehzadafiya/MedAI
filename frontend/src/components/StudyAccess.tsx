@@ -14,7 +14,7 @@ export function StudyAccess() {
   const q = p.quota;
   const available = p.study_available;
   const status = !available
-    ? "AI privacy"
+    ? "Check availability"
     : !enabled
       ? "Review AI eligibility"
       : !q?.remaining || !q.shared_available
@@ -48,13 +48,18 @@ export function StudyAccess() {
       <button
         type="button"
         className="study-pill"
+        aria-haspopup="dialog"
+        aria-expanded={open}
         onClick={() => {
           setError("");
           setOpen(true);
         }}
       >
         <Sparkles size={15} />
-        <span>{status}</span>
+        <span className="flex flex-col items-start gap-1 text-left">
+          <strong className="text-base">AI and privacy</strong>
+          <span>{status}</span>
+        </span>
         {enabled && q && (
           <span aria-hidden className="study-meter">
             {Array.from({ length: 5 }, (_, i) => (

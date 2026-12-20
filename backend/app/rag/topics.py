@@ -279,8 +279,35 @@ def context(question, history):
     return q, urls[:3], list(dict.fromkeys(labels))[:5]
 
 
+# A public summary for a common international name missing from the topic edition.
+ACETAMINOPHEN = {
+    "title": "Paracetamol (acetaminophen)",
+    "publisher": "FDA",
+    "url": "https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen",
+    "summary": "Paracetamol, also called acetaminophen, temporarily relieves pain and reduces fever. It treats symptoms rather than curing the illness causing them. Several cold and flu products also contain acetaminophen. Taking too much can cause serious liver damage.",
+}
+
+
+def medicine_topic(q, history):
+    if re.search(r"\b(paracetamol|acetaminophen)\b", q):
+        return ACETAMINOPHEN
+    if (
+        history
+        and re.search(r"\b(it|its|this medicine|this drug)\b", q)
+        and not named(q)
+    ):
+        if any(
+            ref.get("url") == ACETAMINOPHEN["url"]
+            for ref in history[-1].get("sources") or []
+        ):
+            return ACETAMINOPHEN
+
+
 async def find(s, question, history):
     q, urls, labels = context(question, history)
+    medicine = medicine_topic(q, history)
+    if medicine:
+        return [(medicine, None)], labels or ["general uses and safety"]
     if not q and not urls:
         return [], labels
     query = q + " " + " ".join(catalog()[url]["title"] for url in urls)

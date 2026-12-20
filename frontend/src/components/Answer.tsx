@@ -125,7 +125,7 @@ export const Answer = memo(function Answer({
             {c.credit ? (
               <small>{c.credit}</small>
             ) : (
-              !c.page && (
+              c.title.startsWith("MedlinePlus · ") && (
                 <small>
                   Courtesy of MedlinePlus from the National Library of Medicine
                 </small>

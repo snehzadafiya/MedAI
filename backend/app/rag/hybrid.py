@@ -24,6 +24,9 @@ BLOCK = re.compile(
 @lru_cache(maxsize=1)
 def vocabulary():
     words = EXTRA.copy()
+    words.update(
+        "paracetamol acetaminophen ibuprofen aspirin naproxen diclofenac cetirizine loratadine fexofenadine amoxicillin azithromycin doxycycline metformin omeprazole pantoprazole atorvastatin amlodipine losartan salbutamol albuterol levothyroxine uses indications indication used purpose kind medicine medicines medication medications tablet tablets drug drugs medical disease diseases".split()
+    )
     for row in topics.catalog().values():
         words.update(topics.words(row["summary"]).split())
     for name in topics.lookup():
@@ -79,8 +82,18 @@ def keywords(question):
 
 
 def difficult(question, rows):
+    if (
+        rows
+        and rows[0][0].get("publisher")
+        and set(keywords(question))
+        <= set(
+            "paracetamol acetaminophen uses used indications indication purpose kind medicine medicines medication medications tablet tablets drug drugs medical disease diseases fever pain".split()
+        )
+    ):
+        return False
     return bool(keywords(question)) and (
         not rows
+        or rows[0][1] is None
         or rows[0][1] < 0.45
         or bool(
             re.search(
