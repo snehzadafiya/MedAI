@@ -63,7 +63,7 @@ async def messages(s, chat_id, limit, offset):
             model_name=m.model_name,
             created_at=m.created_at,
             rating=vote,
-            citations=grouped.get(m.id, []),
+            citations=m.study_sources or grouped.get(m.id, []),
             outcome=m.outcome,
         )
         for m, vote in reversed(rows)

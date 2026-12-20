@@ -10,7 +10,7 @@ export type User = {
 export type Conversation = { id: string; title: string; updated_at: string };
 export type Ref = {
   index: number;
-  page: number;
+  page: number | null;
   title: string;
   url?: string;
   excerpt: string;
@@ -26,4 +26,8 @@ export type Message = {
   outcome?: string;
   rating?: number;
 };
-export type Providers = { models: Record<string, string>; default: string };
+export type Providers = {
+  models: Record<string, string>;
+  default: string;
+  private_study?: boolean;
+};

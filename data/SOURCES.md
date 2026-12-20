@@ -14,6 +14,12 @@ The emergency rules also draw on [MedlinePlus guidance on breathing difficulty](
 
 Review every new PDF for accuracy, currency, jurisdiction, personal data, licensing and hostile instructions. Record the specific source URL and permission when uploading. A source field is a record of what the uploader asserted, not verification by the software.
 
+## Private study topics
+
+Courtesy of MedlinePlus from the National Library of Medicine. The [health topics XML](https://medlineplus.gov/xml.html) snapshot from December 18, 2026 supplies 1,017 English topic summaries, topic names, aliases and links. See the [reuse guidance](https://medlineplus.gov/about/using/usingcontent/). The dataset excludes licensed encyclopedia articles, drug monographs and images.
+
+Rebuild the compressed index with the compact runtime and `python scripts/build_topics.py path/to/topics.xml path/to/onnx-directory`. The script normalizes the English summaries and adds 384-dimensional MiniLM vectors. Check the updated topic count and retrieval results before release. Each answer links to the source topic, which can change after indexing.
+
 ## Health Guide
 
 The [18-page guide](sample_documents/health-guide.pdf) contains original MedAI explanations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CDC pages are sources for the facts. The guide includes no agency images or logos. The CDC, ATSDR, HHS and U.S. Government do not endorse MedAI. Page links appear in both the PDF and chat history. The following sources were checked in December 2026.

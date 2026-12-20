@@ -4,7 +4,7 @@ import re
 from time import monotonic
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
@@ -12,12 +12,14 @@ from app.core.config import settings as cfg
 from app.core.security import DB, Member, now
 from app.models import Citation, Conversation, Document, Message
 from app.rag import guides as library
+from app.rag import live, topics
 from app.rag.generator import generate, search_text
 from app.rag.guides import GUIDE_HASH, PAGES, lesson, provider_options
 from app.rag.retriever import retrieve
 from app.rag.safety import notice, triage
 from app.repositories.history import owned
 from app.schemas import Chat
+from app.services.study_access import credential
 
 router = APIRouter(tags=["Chat"])
 
@@ -42,10 +44,19 @@ async def guides(s: DB, user: Member):
     }
 
 
-async def prepare(s, user, data):
+async def prepare(s, user, data, request):
     options = provider_options(cfg)
     provider = data.provider or options["default"]
-    if provider not in options["models"]:
+    key = None
+    if provider == "study":
+        key = credential(request, user.id)
+        if not key:
+            raise HTTPException(403, "Unlock private Gemini again in Settings.")
+        if data.document_id or data.page_number:
+            raise HTTPException(
+                422, "Private study uses public MedlinePlus topics only."
+            )
+    elif provider not in options["models"]:
         raise HTTPException(422, "Model is not configured")
     if data.conversation_id:
         c = await owned(s, user, data.conversation_id)
@@ -83,17 +94,28 @@ async def prepare(s, user, data):
             )
         )
     history = [
-        dict(role=m.role, content=m.content[:700])
+        dict(
+            role=m.role,
+            content=m.content[:700],
+            **({"sources": m.study_sources} if key else {}),
+        )
         for m in reversed(prior)
         if m.outcome in (None, "answered") and not triage(m.content)
     ]
     await s.commit()
     return events(
-        s, c, data, provider, data.language or user.preferred_language, history, replace
+        s,
+        c,
+        data,
+        provider,
+        data.language or user.preferred_language,
+        history,
+        replace,
+        key,
     )
 
 
-async def events(s, c, data, provider, language, history, replace):
+async def events(s, c, data, provider, language, history, replace, key=None):
     education = provider == "education"
     if education:
         provider = "extractive"
@@ -105,9 +127,32 @@ async def events(s, c, data, provider, language, history, replace):
     retrieval_ms = None
     model = None
     used = None
+    rows = []
+    labels = []
+    if key:
+        language = live.language_for(data.question, language)
+        if not outcome and live.personal(data.question):
+            outcome = "restricted"
     try:
         async with asyncio.timeout(cfg.request_timeout):
-            if not outcome:
+            if key and not outcome:
+                tick = monotonic()
+                rows, labels = await topics.find(s, data.question, history)
+                await s.commit()
+                retrieval_ms = round((monotonic() - tick) * 1000, 2)
+                if rows:
+                    async for used, line in live.stream_study(
+                        key, rows, labels, language
+                    ):
+                        model = (
+                            "Gemini 3.1 Flash-Lite · live"
+                            if used == "study"
+                            else "Source excerpts"
+                        )
+                        content += line
+                        yield {"type": "delta", "text": line}
+                outcome = "answered" if content else "unsupported"
+            elif not outcome:
                 query = await search_text(provider, data.question, history)
                 tick = monotonic()
                 hits = await retrieve(s, query, data.document_id, data.page_number)
@@ -149,7 +194,7 @@ async def events(s, c, data, provider, language, history, replace):
         provider=used,
         outcome=outcome,
         retrieval_ms=retrieval_ms,
-        best_score=hits[0].score if hits else None,
+        best_score=rows[0][1] if rows else hits[0].score if hits else None,
         response_time=round((monotonic() - start) * 1000, 2),
         created_at=now(),
     )
@@ -159,6 +204,9 @@ async def events(s, c, data, provider, language, history, replace):
     s.add(answer)
     await s.flush()
     for i in sorted({int(v) for v in re.findall(r"\[(\d{1,3})\]", content)}):
+        if key:
+            refs.append(live.reference(*rows[i - 1], i, labels))
+            continue
         hit = hits[i - 1]
         s.add(
             Citation(
@@ -178,6 +226,8 @@ async def events(s, c, data, provider, language, history, replace):
                 excerpt=hit.text,
             )
         )
+    if key and refs:
+        answer.study_sources = refs
     await s.commit()
     yield dict(
         type="done",
@@ -193,15 +243,15 @@ async def events(s, c, data, provider, language, history, replace):
 
 
 @router.post("/chat")
-async def chat(data: Chat, s: DB, user: Member):
-    async for event in await prepare(s, user, data):
+async def chat(data: Chat, s: DB, user: Member, request: Request):
+    async for event in await prepare(s, user, data, request):
         if event["type"] == "done":
             return event
 
 
 @router.post("/chat/stream", responses={200: {"content": {"text/event-stream": {}}}})
-async def stream(data: Chat, s: DB, user: Member):
-    source = await prepare(s, user, data)
+async def stream(data: Chat, s: DB, user: Member, request: Request):
+    source = await prepare(s, user, data, request)
 
     async def output():
         try:

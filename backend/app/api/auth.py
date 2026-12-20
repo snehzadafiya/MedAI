@@ -22,6 +22,7 @@ from app.core.security import (
 from app.models import RefreshSession, User
 from app.rag.guides import provider_options
 from app.schemas import Login, PasswordChange, Profile, PublicUser, Register
+from app.services.study_access import COOKIE, available, credential
 
 router = APIRouter(tags=["Accounts"])
 
@@ -85,6 +86,7 @@ async def logout(s: DB, request: Request, response: Response):
             session.revoked_at = now()
         await s.commit()
     response.delete_cookie("refresh", path=cookie_path)
+    response.delete_cookie(COOKIE, path="/api/v1")
 
 
 @router.get("/auth/me", response_model=PublicUser)
@@ -111,5 +113,11 @@ async def password(data: PasswordChange, user: Member, s: DB):
 
 
 @router.get("/providers")
-async def providers(user: Member):
-    return provider_options(settings)
+async def providers(user: Member, request: Request):
+    options = provider_options(settings)
+    if available(request):
+        options["private_study"] = True
+        if credential(request, user.id):
+            options["models"]["study"] = "Gemini · live"
+            options["default"] = "study"
+    return options

@@ -40,7 +40,7 @@ export const Answer = memo(function Answer({
             key={i}
             aria-controls={target}
             className="inline-cite"
-            title={ref.title + " · p. " + ref.page}
+            title={ref.title + (ref.page ? " · p. " + ref.page : "")}
             aria-label={"Read source " + ref.index}
             onClick={() => {
               const details = document.getElementById(
@@ -110,10 +110,15 @@ export const Answer = memo(function Answer({
             key={c.index}
           >
             <summary>
-              <BookOpen size={16} />[{c.index}] {c.title} · p. {c.page}{" "}
-              <ChevronDown size={17} />
+              <BookOpen size={16} />[{c.index}] {c.title}
+              {c.page ? " · p. " + c.page : ""} <ChevronDown size={17} />
             </summary>
-            <p>{c.excerpt}</p>
+            <p className={c.page ? undefined : "study-source"}>{c.excerpt}</p>
+            {!c.page && (
+              <small>
+                Courtesy of MedlinePlus from the National Library of Medicine
+              </small>
+            )}
             {c.url && (
               <a target="_blank" rel="noreferrer" href={c.url}>
                 Open source <ExternalLink size={14} />

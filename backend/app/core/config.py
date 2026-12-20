@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     llm_model: str = ""
     google_api_key: str = ""
     gemini_live_chat: bool = False
+    study_envelope: str = Field(default="", repr=False)
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
     gemini_model: str = "gemini-flash-latest"

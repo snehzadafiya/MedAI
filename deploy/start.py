@@ -7,7 +7,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 
 def configure(env):
-    # The public demo serves pre-edited lessons only. Never forward visitors' chats.
+    # Live study uses its own encrypted envelope. Raw cloud chat stays off.
     env["GOOGLE_API_KEY"] = ""
     env["OPENAI_API_KEY"] = ""
     env["OLLAMA_BASE_URL"] = ""

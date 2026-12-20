@@ -25,6 +25,15 @@ RETURNING id;
 - The free configuration is intended for light traffic. Avoid personal health data. Check retrieval quality and safety independently before broader use. Test restoration, add abuse prevention and monitor provider quotas before enabling public model access.
 - Continuous deployment waits for successful GitHub checks. Use Render logs to investigate build failures. Never include database URLs or credentials in issue reports.
 
+## Private developer demo
+
+The owner can enable fresh Gemini 3.1 Flash-Lite explanations for general educational questions. The server matches topics and focus locally using names, aliases, prior citations and MiniLM vectors. Only selected public MedlinePlus summaries, predefined focus labels and a language are sent to Google. This limits how well the model can understand nuance, especially in multilingual follow-ups. Messages and generated answers are saved in MedAI. Keep sensitive information out of chat.
+
+1. Verify eligibility under [Google's terms](https://ai.google.dev/gemini-api/terms) and confirm an unbilled project. This demo is restricted to the adult developer in India. Unpaid inputs and outputs may be reviewed or used to improve Google's services.
+2. With the local key in the ignored `.env`, run `python scripts/seal_study.py --unbilled-project` once. In Render add only the encrypted `STUDY_ENVELOPE` variable from the generated MedAI-envelope.env and deploy. Keep both output files private and outside the repository.
+3. Sign in, open Settings, select **Unlock private Gemini** and choose MedAI-private.key. Confirm eligibility and select **Enable live Gemini**. Anyone with the pass file and a signed-in account could unlock the service. Keep it private. Access expires after eight hours. Lock it from the same menu or sign out to clear the browser cookie.
+4. Select **Gemini · live** for open-ended study questions. Check linked sources. Relevance and citation checks cannot establish medical accuracy. Quota failures can return labeled source excerpts. Remove the variable and redeploy to disable access. Revoke the Google key if compromised.
+
 ## Preparing educational answers
 
 The optional Gemini study guide uses precomputed text. No visitor can trigger a Gemini request. The model only receives the fixed public questions and original summaries in the page register. Search, accounts, chat history and uploaded PDFs stay out of this step. Anyone using the tool must meet [Google's terms](https://ai.google.dev/gemini-api/terms), including age and regional restrictions. Never supply private data or request medical advice.

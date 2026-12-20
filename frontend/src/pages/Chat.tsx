@@ -39,6 +39,7 @@ import TopicCards from "../components/TopicCards";
 import { topics } from "../topics";
 import { Modal } from "../components/Modal";
 import { Guides } from "../components/Guides";
+import { PrivateStudy } from "../components/PrivateStudy";
 const path = "/conversations";
 export default function Chat() {
   const { id } = useParams(),
@@ -407,6 +408,7 @@ export default function Chat() {
           </div>
           <div className="flex items-center gap-1">
             <Model />
+            <PrivateStudy compact />
             {id && (
               <button
                 title="Export"
@@ -445,7 +447,11 @@ export default function Chat() {
               <h1>
                 What would you <em>like to know?</em>
               </h1>
-              <p>Ask a general health question without personal details.</p>
+              <p>
+                {model === "study"
+                  ? "Live Gemini · Ask about a health topic or compare two conditions. Leave out personal details."
+                  : "Ask a general health question without personal details."}
+              </p>
               <TopicCards
                 disabled={busy}
                 onChoose={(i) => ask(topics[i].question)}

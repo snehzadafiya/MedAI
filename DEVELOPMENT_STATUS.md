@@ -21,7 +21,13 @@ Health, readiness, home, login, registration and chat routes returned HTTP 200. 
 
 The local release adds the 18-page Health Guide and a searchable list of educational questions. Two documents indexed successfully with the compact runtime. A PostgreSQL integration test retrieved the expected page and source URL for all 18 fixed prompts. This measures exact questions, not unseen paraphrases. The test uses a mock prepared explanation, verifies privacy boundaries and checks that a treatment request receives no unsupported recommendation.
 
-The release needs publication and live verification. Gemini generation requires an eligible unbilled key and editorial review before the study guide appears. No visitor data is used in preparation.
+Gemini 3.1 Flash-Lite generated 18 drafts from the fixed public questions and summaries. The published answer file contains editorial revisions for accuracy and clarity. No visitor data was used.
+
+The [live service](https://medai-snd2.onrender.com) previously deployed [commit 2867c21](https://github.com/snehzadafiya/MedAI/commit/2867c21fea0e30fddf70968ad73ac9ba6080acfd). Both [GitHub verification jobs](https://github.com/snehzadafiya/MedAI/actions/runs/50594172714) passed. Render required a manual deployment from main. Verify the active commit after future pushes.
+
+The private demo adds 1,017 MedlinePlus topics, owner pass file access and live Gemini 3.1 Flash-Lite generation. Local verification included 43 backend tests, 5 frontend unit tests, the production build and browser tests with a simulated unlock. Three real Gemini requests covered migraine, a follow-up and comparison of two types of diabetes. This small check does not measure overall answer accuracy.
+
+The public API returned the expected prepared answer, page and CDC link for all 18 fixed English questions over SSE. One saved chat was reloaded and its citation checked. Separate checks confirmed source excerpts for sleep, an evidence limitation for an unsupported treatment question and emergency guidance for an urgent scenario. The synthetic test conversations were cleared and the test user signed out. The account named Study guide deployment check remains.
 
 ## Retrieval quality
 
@@ -29,7 +35,7 @@ The [baseline evaluation](evaluation/REPORT.md) covers 15 cases using source exc
 
 ## Open work
 
-- Verify live generative provider responses and multilingual accuracy. The public service currently uses source excerpts only.
+- Evaluate multilingual accuracy and unseen questions. The public service offers prepared English explanations and source excerpts. Live model requests from visitor chat are disabled.
 - Expand the corpus and have qualified reviewers assess answers, citations and emergency handling.
 - Isolate PDF parsing, test backup restoration and monitor resource limits before increasing traffic.
 - Replace the process-local rate limiter before running multiple API replicas.

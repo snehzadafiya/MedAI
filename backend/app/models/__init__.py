@@ -10,6 +10,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.orm import Mapped as M
 from sqlalchemy.orm import mapped_column as col
@@ -63,10 +64,18 @@ class Message(Created, Base):
     retrieval_ms: M[float | None]
     best_score: M[float | None]
     outcome: M[str | None]
+    study_sources: M[list[dict] | None] = col(JSONB)
     __table_args__ = (
         Index("ix_thread", "conversation_id", "created_at"),
         CheckConstraint("role IN ('user','assistant')"),
     )
+
+
+class TopicVector(Base):
+    __tablename__ = "topic_vectors"
+    url: M[str] = col(unique=True)
+    edition: M[str]
+    embedding: M[list] = col(Vector(384))
 
 
 class Document(Created, Base):

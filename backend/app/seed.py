@@ -10,6 +10,7 @@ from app.db.session import Session, engine
 from app.models import Document
 from app.rag.guides import GUIDE
 from app.rag.ingestion import enqueue
+from app.rag.topics import seed_topics
 
 SAMPLE = Path(__file__).resolve().parents[2] / "data/sample_documents/health-basics.pdf"
 
@@ -35,6 +36,8 @@ async def seed(pdf=SAMPLE):
 
 
 async def main():
+    async with Session() as session:
+        await seed_topics(session)
     for pdf in (SAMPLE, GUIDE):
         doc = await seed(pdf)
         print(doc.title, doc.processing_status)

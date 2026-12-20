@@ -189,6 +189,63 @@
   color: var(--teal);
   font: 650 14px var(--font);
 }
+.study-access {
+  text-align: left;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.study-access input[type="file"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 8px;
+  border-radius: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+}
+.study-access input::file-selector-button {
+  color: var(--teal);
+  font-weight: 650;
+  padding-right: 10px;
+  cursor: pointer;
+}
+.study-access .study-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+.study-access .study-check input {
+  width: 17px;
+  min-width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--teal);
+}
+.study-source {
+  max-height: 250px;
+  overflow: auto;
+  line-height: 1.65;
+}
+.ref small {
+  display: block;
+  margin: 10px 0;
+  color: var(--text);
+}
+@media (max-width: 540px) {
+  .toolbar select {
+    max-width: 115px;
+  }
+  .toolbar .icon {
+    width: 30px;
+    min-width: 30px;
+  }
+  .toolbar > div:last-of-type {
+    flex-shrink: 0;
+  }
+}
 .guide-list {
   max-height: 46dvh;
   overflow-y: auto;

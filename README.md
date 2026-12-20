@@ -186,7 +186,8 @@ Start from [.env.example](.env.example). No provider key is required for source 
 | JWT_SECRET_KEY, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS | Random signing secret of at least 32 characters, 15 minutes and 7 days by default. |
 | CORS_ORIGINS, COOKIE_SECURE | Exact comma-separated origins and HTTPS-only cookie flag. Set true behind TLS. |
 | LLM_PROVIDER, LLM_MODEL | Preferred provider and optional model override for that provider. Leave the override blank to use the individual model settings. |
-| GOOGLE_API_KEY, GEMINI_MODEL, GEMINI_LIVE_CHAT | Local live chat requires explicit opt-in. The public demo only supports [prepared educational explanations](docs/HOSTING.md#preparing-educational-answers). Keep the key out of Render. |
+| GOOGLE_API_KEY, GEMINI_MODEL, GEMINI_LIVE_CHAT | Local live chat requires explicit opt-in. The public demo uses [prepared educational explanations](docs/HOSTING.md#preparing-educational-answers). Keep the raw key out of Render. |
+| STUDY_ENVELOPE | Optional encrypted credential for the [private developer demo](docs/HOSTING.md#private-developer-demo). Requires a separate pass file. |
 | OPENAI_API_KEY, OPENAI_MODEL | Optional OpenAI Chat Completions model. |
 | OLLAMA_BASE_URL, OLLAMA_MODEL | Blank disables local generation. Use a trusted private endpoint. |
 | EMBEDDING_MODEL, EMBEDDING_DIMENSION | sentence-transformers/all-MiniLM-L6-v2 and 384. Set before migration. |

@@ -40,8 +40,7 @@ export async function download(id: string, format: "md" | "txt") {
               c.index +
               "] " +
               c.title +
-              " p. " +
-              c.page +
+              (c.page ? " p. " + c.page : "") +
               (c.url ? " " + c.url : ""),
           )
           .join("\n"),

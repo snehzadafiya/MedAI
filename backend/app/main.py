@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.db.session import Session, engine
 from app.middleware.limits import Limits
 from app.rag.ingestion import worker
+from app.services import study_access
 
 logging.getLogger("uvicorn.access").disabled = True
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -39,7 +40,7 @@ app.add_middleware(
     allow_methods=["GET", "PATCH", "POST", "DELETE"],
     allow_headers=["Authorization", "Content-Type", "X-MedAI"],
 )
-for module in (auth, history, chat, admin):
+for module in (auth, history, chat, admin, study_access):
     app.include_router(module.router, prefix="/api/v1")
 
 
