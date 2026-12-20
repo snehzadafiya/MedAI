@@ -30,7 +30,9 @@ export default function Auth({ register }: { register: boolean }) {
         register ? "/auth/register" : "/auth/login",
         {
           ...Object.fromEntries(new FormData(e.currentTarget)),
-          ...(register && available ? { study_eligible: eligible } : {}),
+          ...(register && available
+            ? { study_eligible: eligible, study_questions: eligible }
+            : {}),
         },
       );
       setToken(data.access_token);
@@ -127,9 +129,11 @@ export default function Auth({ register }: { register: boolean }) {
                 </span>
               </label>
               <small>
-                Optional. Confirming includes up to five AI requests daily.
-                Google may review public passages and topic labels. Your
-                original question stays with MedAI.
+                Optional · Up to 20 AI requests daily, subject to shared
+                capacity. Google may review filtered general questions, public
+                sources and answers. Europe PMC may receive topic keywords for
+                research lookup. Keep personal and sensitive details out of
+                chat.
               </small>
             </div>
           )}

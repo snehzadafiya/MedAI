@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    String,
     UniqueConstraint,
     func,
 )
@@ -48,6 +49,7 @@ class User(Updated, Base):
     preferred_language: M[str] = col(default="en")
     active: M[bool] = col(default=True)
     study_accepted: M[datetime | None]
+    study_questions: M[bool] = col(default=False, server_default="false")
     study_day: M[date | None]
     study_used: M[int] = col(default=0, server_default="0")
     __table_args__ = (CheckConstraint("role IN ('user','admin')"),)
@@ -73,6 +75,7 @@ class Message(Created, Base):
     retrieval_ms: M[float | None]
     best_score: M[float | None]
     outcome: M[str | None]
+    study_query: M[str | None] = col(String(500))
     study_sources: M[list[dict] | None] = col(JSONB)
     __table_args__ = (
         Index("ix_thread", "conversation_id", "created_at"),

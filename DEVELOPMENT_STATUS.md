@@ -37,11 +37,15 @@ The [baseline evaluation](evaluation/REPORT.md) covers 15 cases using source exc
 
 ## Registered study access
 
-Migration 0004 adds account consent and usage counters independent of chat history. Signed-in adult professionals in India can opt in to five requests per Pacific day. A shared daily cap protects the project. MedlinePlus remains available after exhaustion and visitors can browse the public summaries without creating an account. The older pass-file UI has been retired.
+Migration 0004 adds account consent and usage counters independent of chat history. Signed-in adult professionals in India can opt in to 20 requests per Pacific day. A shared daily cap protects the project. MedlinePlus remains available after exhaustion and visitors can browse the public summaries without creating an account. The older pass-file UI has been retired.
 
 ## Automatic chat routing
 
 Registration now captures optional eligibility in one step. Each request rechecks consent and region. The server chooses the answer path and enforces daily limits. The chat shows medical references and omits provider controls. Existing accounts can manage consent in Settings.
+
+## Hybrid answers
+
+Migration 0005 preserves old consent and adds filtered question context. Eligible new signups can agree at registration. English spelling repair, Europe PMC review lookup and a general explanation fallback use the same 20-request daily allowance. Real API checks used public biology examples only. Automatic Google Search grounding was unavailable with the unbilled key. A manual Google link is available for uncited responses. Local verification passed 55 backend tests, 5 frontend tests and 6 browser tests.
 
 ## Open work
 

@@ -292,7 +292,7 @@ async def test_automatic_study(clients, monkeypatch):
     async with Session() as s:
         await topics.seed_topics(s)
 
-    async def fake(key, rows, labels, language):
+    async def fake(key, rows, labels, language, question=None):
         yield "study", "Educational example [1]"
 
     monkeypatch.setattr(live, "stream_study", fake)
@@ -340,7 +340,7 @@ async def test_eligible_study(clients, monkeypatch):
         await topics.seed_topics(session)
         await topics.seed_topics(session)
 
-    async def fake(key, rows, labels, language):
+    async def fake(key, rows, labels, language, question=None):
         assert rows[0][0]["title"] == "Migraine" and key == "test"
         yield "study", "Sample response [1]"
 
@@ -356,7 +356,7 @@ async def test_eligible_study(clients, monkeypatch):
     ).json()
     assert saved[-1]["citations"] == result["citations"]
 
-    async def incomplete(key, rows, labels, language):
+    async def incomplete(key, rows, labels, language, question=None):
         assert rows[0][0]["title"] == "Diabetes"
         yield "study", "Partial [1]"
         yield "extractive", "Source excerpt [1]"
@@ -386,6 +386,32 @@ async def test_eligible_study(clients, monkeypatch):
     assert (await a.post(prefix + "/chat", json=body)).json()[
         "outcome"
     ] == "unsupported"
+    from app.rag import hybrid
+
+    body["question"] = "How does fasting affect autophagy?"
+    body.pop("conversation_id")
+    assert (await a.post(prefix + "/chat", json=body)).json()[
+        "outcome"
+    ] == "unsupported"
+    await a.post(path, json={**payload, "questions": True})
+    calls = []
+
+    async def reviews(question):
+        calls.append(question)
+        return []
+
+    async def general(key, rows, labels, language, question):
+        assert not rows and question == "how does fasting affect autophagy"
+        yield "study", "General explanation"
+
+    monkeypatch.setattr(hybrid, "reviews", reviews)
+    monkeypatch.setattr(live, "stream_study", general)
+    result = (await a.post(prefix + "/chat", json=body)).json()
+    assert result["content"] == "General explanation" and not result["citations"]
+    assert "google.com/search" in result["search_url"] and len(calls) == 1
+    body["question"] = "I have chset pain"
+    assert (await a.post(prefix + "/chat", json=body)).json()["outcome"] == "urgent"
+    assert len(calls) == 1
     await a.delete(path)
     assert (await a.post(prefix + "/chat", json=body)).status_code == 403
 
@@ -424,7 +450,7 @@ async def test_daily_limit(clients, monkeypatch):
 
     monkeypatch.setattr(live, "stream_study", fake)
     body = dict(provider="study", question="What causes asthma?")
-    for _ in range(5):
+    for _ in range(20):
         assert (await a.post(prefix + "/chat", json=body)).json()[
             "outcome"
         ] == "answered"
@@ -432,25 +458,25 @@ async def test_daily_limit(clients, monkeypatch):
     await a.delete(path)
     await a.post(path, json=consent)
     assert (await a.get(prefix + "/providers")).json()["quota"]["remaining"] == 0
-    assert (await b.get(prefix + "/providers")).json()["quota"]["remaining"] == 5
+    assert (await b.get(prefix + "/providers")).json()["quota"]["remaining"] == 20
     assert (
         "Daily Gemini limit" in (await a.post(prefix + "/chat/stream", json=body)).text
     )
-    assert len(calls) == 5
+    assert len(calls) == 20
     async with Session() as s:
         uid = await s.scalar(select(User.id).where(User.email == people[0]))
         await s.execute(
             update(User).where(User.id == uid).values(study_day=date(2020, 1, 1))
         )
         await s.commit()
-    assert (await a.get(prefix + "/providers")).json()["quota"]["remaining"] == 5
-    attempts = await asyncio.gather(*(study_access.reserve(uid) for _ in range(9)))
-    assert attempts.count(None) == 5
+    assert (await a.get(prefix + "/providers")).json()["quota"]["remaining"] == 20
+    attempts = await asyncio.gather(*(study_access.reserve(uid) for _ in range(25)))
+    assert attempts.count(None) == 20
     monkeypatch.setattr(cfg, "study_daily_budget", 10)
     assert (
         "shared Gemini" in (await b.post(prefix + "/chat", json=body)).json()["content"]
     )
-    assert len(calls) == 5
+    assert len(calls) == 20
     async with Session() as s:
         await s.execute(delete(StudyBudget))
         await s.commit()

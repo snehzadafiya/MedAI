@@ -35,6 +35,9 @@ async def registration_options(request: Request):
 @router.post("/auth/register", status_code=201)
 async def register(data: Register, s: DB, response: Response, request: Request):
     user = User(
+        study_questions=bool(
+            data.study_questions and data.study_eligible and credential(request)
+        ),
         study_accepted=now() if data.study_eligible and credential(request) else None,
         email=data.email.lower(),
         full_name=data.full_name,
@@ -122,6 +125,7 @@ async def password(data: PasswordChange, user: Member, s: DB):
 async def providers(user: Member, request: Request, s: DB):
     options = provider_options(settings)
     options["models"]["library"] = "MedlinePlus"
+    options["study_questions"] = user.study_questions
     options["study_enabled"] = bool(user.study_accepted)
     options["study_available"] = bool(credential(request))
     if options["study_available"]:

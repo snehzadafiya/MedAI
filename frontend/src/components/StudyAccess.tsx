@@ -20,15 +20,16 @@ export function StudyAccess() {
       : !q?.remaining || !q.shared_available
         ? "Daily AI allowance used"
         : q.remaining + " / " + q.limit + " AI requests left";
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent, upgrade = false) {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
-      if (enabled) {
+      if (enabled && !upgrade) {
         await api.delete("/study/consent");
       } else {
         await api.post("/study/consent", {
+          questions: true,
           adult: true,
           india: true,
           professional: true,
@@ -56,10 +57,14 @@ export function StudyAccess() {
         <span>{status}</span>
         {enabled && q && (
           <span aria-hidden className="study-meter">
-            {Array.from({ length: q.limit }, (_, i) => (
+            {Array.from({ length: 5 }, (_, i) => (
               <i
                 key={i}
-                className={i < q.remaining && q.shared_available ? "full" : ""}
+                className={
+                  i * q.limit < 5 * q.remaining && q.shared_available
+                    ? "full"
+                    : ""
+                }
               />
             ))}
           </span>
@@ -76,7 +81,7 @@ export function StudyAccess() {
             {available ? (
               <>
                 <p>
-                  Up to five free AI requests per account each day, subject to
+                  Up to 20 free AI requests per account each day, subject to
                   shared capacity. Regenerations and requests that fail after
                   dispatch count too.
                 </p>
@@ -91,9 +96,11 @@ export function StudyAccess() {
                   </strong>
                 )}
                 <p>
-                  MedAI sends public MedlinePlus passages, topic and format
-                  labels, and language to Google. Google may review inputs and
-                  outputs. MedAI saves your chat. Keep personal details out.
+                  Google may review filtered general questions, public sources,
+                  language and answers. For difficult questions, Europe PMC may
+                  receive topic keywords. Some explanations have no matching
+                  reference. MedAI saves your chat. Never enter personal or
+                  sensitive information.
                 </p>
               </>
             ) : (
@@ -124,6 +131,22 @@ export function StudyAccess() {
                   </label>
                 </>
               )
+            )}
+            {enabled && available && !p.study_questions && (
+              <>
+                <p>
+                  Your current permission covers public passages and topic
+                  labels only.
+                </p>
+                <button
+                  className="btn"
+                  disabled={busy}
+                  type="button"
+                  onClick={(e) => submit(e, true)}
+                >
+                  Allow filtered questions and research lookup
+                </button>
+              </>
             )}
             <ErrorBox text={error} />
             {(enabled || available) && (

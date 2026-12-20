@@ -15,7 +15,7 @@ MESSAGES = {
         "હું સામાન્ય આરોગ્ય માહિતી આપી શકું છું. નિદાન, દવા કે માત્રા માટે લાયક તબીબની સલાહ લો.",
     ),
     "unsupported": (
-        "I couldn’t find enough evidence in the indexed documents to answer reliably. Could you specify the health topic? For personal concerns, consult a qualified clinician.",
+        "Could you name the health topic and what you want to understand about it? I couldn’t verify an answer. For personal concerns, consult a qualified clinician.",
         "उपलब्ध दस्तावेज़ों में पर्याप्त प्रमाण नहीं मिले। कृपया विषय स्पष्ट करें। निजी सलाह के लिए चिकित्सक से मिलें।",
         "ઉપલબ્ધ દસ્તાવેજોમાં પૂરતા પુરાવા મળ્યા નથી. કૃપા કરીને વિષય સ્પષ્ટ કરો. વ્યક્તિગત સલાહ માટે તબીબને મળો.",
     ),
@@ -72,7 +72,11 @@ def triage(question):
 def allowed(line, n):
     refs = re.findall(r"\[(\d{1,3})\]", line)
     rest = re.sub(r"\[\d{1,3}\]", "", line)
-    if not refs or any(int(i) < 1 or int(i) > n for i in refs):
+    if (
+        (n is not None and not refs)
+        or (n is None and refs)
+        or any(int(i) < 1 or int(i) > n for i in refs)
+    ):
         return False
     rest = normalize(re.sub(r"[*_`~]", "", rest))
     if injection(line) or re.search(

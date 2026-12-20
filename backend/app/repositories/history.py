@@ -3,6 +3,7 @@ from sqlalchemy import select
 
 from app.models import Chunk, Citation, Conversation, Document, Feedback, Message
 from app.rag.guides import source_url
+from app.rag.hybrid import google_link
 
 
 async def owned(s, user, key):
@@ -63,6 +64,9 @@ async def messages(s, chat_id, limit, offset):
             model_name=m.model_name,
             created_at=m.created_at,
             rating=vote,
+            search_url=google_link(m.study_query)
+            if m.study_query and not m.study_sources
+            else None,
             citations=m.study_sources or grouped.get(m.id, []),
             outcome=m.outcome,
         )

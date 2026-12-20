@@ -14,13 +14,14 @@ from app.rag.topics import catalog
 from app.schemas import Input
 
 router = APIRouter(tags=["Study access"])
-LIMIT = 5
+LIMIT = 20
 # Use the database clock and timezone rules across all web workers, including DST.
 CLOCK = text("""SELECT day, (day + 1)::timestamp AT TIME ZONE 'America/Los_Angeles' AS reset
 FROM (SELECT (statement_timestamp() AT TIME ZONE 'America/Los_Angeles')::date AS day) AS quota""")
 
 
 class Consent(Input):
+    questions: StrictBool = False
     adult: StrictBool
     professional: StrictBool
     india: StrictBool
@@ -53,7 +54,7 @@ async def quota(s, user):
     )
 
 
-async def reserve(uid):
+async def reserve(uid, *, questions=False):
     """Reserve both counters or neither. Commit before opening the external stream."""
     if not cfg.study_daily_budget:
         return "shared"
@@ -78,6 +79,7 @@ async def reserve(uid):
                 User.id == uid,
                 User.active.is_(True),
                 User.study_accepted.is_not(None),
+                User.study_questions.is_(True) if questions else True,
                 prior < LIMIT,
             )
             .values(study_day=day, study_used=prior + 1, updated_at=User.updated_at)
@@ -95,12 +97,14 @@ async def consent(data: Consent, user: Member, request: Request, s: DB):
         raise HTTPException(
             403, "Live Gemini is limited to eligible adult professionals in India."
         )
+    user.study_questions = data.questions
     user.study_accepted = now()
     await s.commit()
 
 
 @router.delete("/study/consent", dependencies=[Depends(check_origin)], status_code=204)
 async def withdraw(user: Member, s: DB):
+    user.study_questions = False
     user.study_accepted = None
     await s.commit()
 

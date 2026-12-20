@@ -14,7 +14,8 @@ export type Ref = {
   title: string;
   url?: string;
   excerpt: string;
-  score: number;
+  score: number | null;
+  credit?: string;
 };
 export type Message = {
   id: string;
@@ -22,6 +23,7 @@ export type Message = {
   content: string;
   created_at: string;
   citations: Ref[];
+  search_url?: string;
   model_name?: string;
   outcome?: string;
   rating?: number;
@@ -30,6 +32,7 @@ export type Providers = {
   models: Record<string, string>;
   default: string;
   study_available?: boolean;
+  study_questions?: boolean;
   study_enabled?: boolean;
   quota?: {
     limit: number;

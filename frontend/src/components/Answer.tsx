@@ -122,10 +122,14 @@ export const Answer = memo(function Answer({
               {c.page ? " · p. " + c.page : ""}
             </strong>
             <p className={c.page ? undefined : "study-source"}>{c.excerpt}</p>
-            {!c.page && (
-              <small>
-                Courtesy of MedlinePlus from the National Library of Medicine
-              </small>
+            {c.credit ? (
+              <small>{c.credit}</small>
+            ) : (
+              !c.page && (
+                <small>
+                  Courtesy of MedlinePlus from the National Library of Medicine
+                </small>
+              )
             )}
             {c.url && (
               <a target="_blank" rel="noreferrer" href={c.url}>
@@ -134,6 +138,16 @@ export const Answer = memo(function Answer({
             )}
           </details>
         ))}
+        {m.search_url?.startsWith("https://www.google.com/search?") && (
+          <a
+            className="inline-flex items-center gap-2 text-sm underline underline-offset-4"
+            href={m.search_url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Search trusted health sites on Google <ExternalLink size={14} />
+          </a>
+        )}
         {m.id && (
           <div className="answer-tools flex items-center gap-1 mt-2">
             <button title="Copy response" className="icon" onClick={copy}>

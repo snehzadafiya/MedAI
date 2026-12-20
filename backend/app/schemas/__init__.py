@@ -33,6 +33,7 @@ class Login(Input):
 class Register(Login):
     password: Password
     full_name: Name
+    study_questions: StrictBool = False
     study_eligible: StrictBool = False
 
 
