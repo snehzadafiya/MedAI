@@ -1,11 +1,14 @@
 import asyncio
 import logging
+import os
+import re
 from contextlib import asynccontextmanager, suppress
+from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
@@ -31,8 +34,42 @@ async def lifespan(app):
     await engine.dispose()
 
 
+class LegacyPages:
+    """Redirect only browser pages. Pass API requests and SSE through unchanged."""
+
+    pages = re.compile(
+        r"/(?:index\.html|login|register|settings|(?:admin|chat)(?:/[^/]+)?)?/?"
+    )
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if (
+            scope["type"] == "http"
+            and scope["method"] in {"GET", "HEAD"}
+            and self.pages.fullmatch(scope["path"])
+        ):
+            path = scope["path"].rstrip("/") or "/"
+            if path == "/index.html":
+                path = "/"
+            # Fixed origin. Do not forward query strings containing private data.
+            response = RedirectResponse(
+                "https://medai-snehzadafiya.netlify.app" + quote(path, safe="/"),
+                status_code=308,
+                headers={"Referrer-Policy": "no-referrer", "Cache-Control": "no-store"},
+            )
+            return await response(scope, receive, send)
+        await self.app(scope, receive, send)
+
+
 app = FastAPI(title="MedAI", version="1.0.0", lifespan=lifespan)
 app.add_middleware(Limits)
+if (
+    os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/")
+    == "https://medai-snd2.onrender.com"
+):
+    app.add_middleware(LegacyPages)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins.split(","),

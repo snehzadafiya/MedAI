@@ -53,7 +53,7 @@ Eligible users can ask general questions about medicines outside the topic vocab
 
 ## Split hosting
 
-Netlify serves the UI and public library. Render hosts authentication, streaming and retrieval. Readiness checks retry on demand during cold starts. The fallback Render URL can still show infrastructure errors before the service starts.
+Netlify serves the UI and public library. Render hosts authentication, streaming and retrieval. Readiness checks retry on demand during cold starts. Legacy Render pages redirect to Netlify once the instance is awake. Share the direct Netlify link to skip the initial Render wake-up.
 
 ## Open work
 

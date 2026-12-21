@@ -78,3 +78,36 @@ async def test_cloud_routes():
         assert (await client.get("/.env")).status_code == 404
         assert (await client.get("/api/v1/missing")).status_code == 404
         assert (await client.get("/api/v1/health")).json()["status"] == "ok"
+
+
+async def test_legacy_pages_leave_api_on_render():
+    from app.main import LegacyPages
+
+    async with AsyncClient(
+        transport=ASGITransport(app=LegacyPages(app)),
+        base_url="https://medai-snd2.onrender.com",
+    ) as client:
+        for path in [
+            "/",
+            "/index.html",
+            "/settings",
+            "/chat",
+            "/chat/abc",
+            "/admin/users",
+            "/register",
+            "/login/",
+        ]:
+            for method in ["GET", "HEAD"]:
+                page = await client.request(method, path + "?next=https://example.org")
+                assert page.status_code == 308
+                assert page.headers[
+                    "location"
+                ] == "https://medai-snehzadafiya.netlify.app" + (
+                    "/" if path == "/index.html" else path.rstrip("/") or "/"
+                )
+        assert (await client.get("/api/v1/health")).status_code == 200
+        assert (await client.get("/openapi.json")).status_code == 200
+        assert (await client.get("/api/v1/missing")).status_code == 404
+        assert (
+            await client.post("/api/v1/chat/stream", json={"question": "test"})
+        ).status_code == 401
