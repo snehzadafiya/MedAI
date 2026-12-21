@@ -49,6 +49,15 @@ def test_neon_url():
         == "postgresql+asyncpg://test:example%2Fvalue@ep-test.neon.tech/db?ssl=verify-full"
     )
     assert env["CORS_ORIGINS"] == "https://test.onrender.com"
+    production = {
+        "RENDER_EXTERNAL_URL": "https://medai-snd2.onrender.com",
+        "DATABASE_URL": "postgresql://example:example@ep-test.neon.tech/db",
+    }
+    configure(production)
+    assert production["CORS_ORIGINS"].split(",") == [
+        "https://medai-snd2.onrender.com",
+        "https://medai-snehzadafiya.netlify.app",
+    ]
     env["DATABASE_URL"] = env["DATABASE_URL"].replace("ep-test.", "ep-test-pooler.")
     with pytest.raises(ValueError):
         configure(env)

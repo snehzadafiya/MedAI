@@ -27,7 +27,9 @@ def configure(env):
     origin = env.get("RENDER_EXTERNAL_URL") or env.get("CORS_ORIGINS", "")
     if not origin.startswith("https://"):
         raise ValueError("An HTTPS origin is required")
-    env["CORS_ORIGINS"] = origin.rstrip("/") + ",https://medai-snehzadafiya.netlify.app"
+    env["CORS_ORIGINS"] = origin.rstrip("/")
+    if env["CORS_ORIGINS"] == "https://medai-snd2.onrender.com":
+        env["CORS_ORIGINS"] += ",https://medai-snehzadafiya.netlify.app"
 
 
 if __name__ == "__main__":
