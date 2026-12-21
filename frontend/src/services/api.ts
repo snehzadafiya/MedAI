@@ -33,7 +33,12 @@ export function refresh(): Promise<string> {
 }
 api.interceptors.request.use(async (c) => {
   await ready();
-  if (c.method === "post" && c.url?.startsWith("/auth/")) c.baseURL = "/api/v1";
+  if (c.method === "post" && c.url?.startsWith("/auth/")) {
+    // Finish the initial session check before signing in. A delayed anonymous
+    // 401 must never clear a newly issued token.
+    if (pending) await pending.catch(() => {});
+    c.baseURL = "/api/v1";
+  }
   if (token) c.headers.Authorization = "Bearer " + token;
   return c;
 });

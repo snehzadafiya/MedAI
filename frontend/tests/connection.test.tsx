@@ -45,3 +45,23 @@ it("bounds retries during outages and allows a manual retry", async () => {
   await ready();
   expect(snapshot()).toBe("online");
 });
+
+it("waits for the anonymous refresh before dispatching login", async () => {
+  const axios = (await import("axios")).default;
+  const { refresh, api } = await import("../src/services/api");
+  let reject!: (error: Error) => void;
+  const initial = vi.spyOn(axios, "post").mockReturnValueOnce(
+    new Promise((_, fail) => {
+      reject = fail;
+    }),
+  );
+  const check = refresh().catch(() => {});
+  const adapter = vi.fn().mockResolvedValue({ status: 200, data: {} });
+  const login = api.post("/auth/login", {}, { adapter });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  expect(adapter).not.toHaveBeenCalled();
+  reject(new Error("No previous session"));
+  await Promise.all([check, login]);
+  expect(adapter).toHaveBeenCalledOnce();
+  initial.mockRestore();
+});
