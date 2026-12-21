@@ -1,5 +1,5 @@
 import axios from "axios";
-const baseURL = "/api/v1";
+import { baseURL, ready, invalidate, split, unavailable } from "./connection";
 export const api = axios.create({
   baseURL,
   timeout: 30000,
@@ -12,22 +12,28 @@ export function setToken(t: string) {
 }
 export function refresh(): Promise<string> {
   if (!pending)
-    pending = axios
-      .post(
-        baseURL + "/auth/refresh",
-        {},
-        { headers: { "X-MedAI": "1" }, timeout: 12000 },
+    pending = ready()
+      .then(() =>
+        axios.post(
+          "/api/v1/auth/refresh",
+          {},
+          { headers: { "X-MedAI": "1" }, timeout: 22000 },
+        ),
       )
       .then((r) => (token = r.data.access_token))
       .catch((e) => {
-        token = "";
-        window.dispatchEvent(new Event("expired"));
+        if (e.response?.status === 401) {
+          token = "";
+          window.dispatchEvent(new Event("expired"));
+        } else invalidate();
         throw e;
       })
       .finally(() => (pending = null));
   return pending!;
 }
-api.interceptors.request.use((c) => {
+api.interceptors.request.use(async (c) => {
+  await ready();
+  if (c.method === "post" && c.url?.startsWith("/auth/")) c.baseURL = "/api/v1";
   if (token) c.headers.Authorization = "Bearer " + token;
   return c;
 });
@@ -35,6 +41,19 @@ api.interceptors.response.use(
   (r) => r,
   async (e) => {
     const c = e.config;
+    if (
+      split &&
+      c &&
+      !axios.isCancel(e) &&
+      (!e.response || [502, 503, 504].includes(e.response.status))
+    ) {
+      invalidate();
+      if (c.method === "get" && !c.reconnected) {
+        c.reconnected = true;
+        return api.request(c);
+      }
+      throw new Error(unavailable);
+    }
     if (
       e.response?.status === 401 &&
       c &&
@@ -64,6 +83,8 @@ export async function stream(
   signal: AbortSignal,
   receive: (data: any) => void,
 ) {
+  await ready();
+  signal.throwIfAborted();
   const run = () =>
     fetch(baseURL + "/chat/stream", {
       method: "POST",
@@ -78,6 +99,10 @@ export async function stream(
   if (r.status === 401) {
     await refresh();
     r = await run();
+  }
+  if ([502, 503, 504].includes(r.status)) {
+    invalidate();
+    throw new Error(unavailable);
   }
   if (!r.ok || !r.body) {
     const d = await r.json().catch(() => ({}));

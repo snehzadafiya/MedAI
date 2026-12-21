@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BookOpen, ExternalLink } from "lucide-react";
+import { split } from "../services/connection";
 import { Modal } from "./Modal";
 
 type Entry = { title: string; aliases: string[]; summary: string; url: string };
@@ -13,7 +14,10 @@ export function Library() {
     if (!open || entries.length) return;
     const ctrl = new AbortController();
     fail(false);
-    fetch("/api/v1/study/topics", { signal: ctrl.signal, credentials: "omit" })
+    fetch(split ? "/topics.json" : "/api/v1/study/topics", {
+      signal: ctrl.signal,
+      credentials: "omit",
+    })
       .then(async (r) => {
         if (!r.ok) throw Error();
         setEntries(await r.json());

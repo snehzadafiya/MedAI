@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { api, setToken, explain } from "../services/api";
+import { split } from "../services/connection";
 import { useSession } from "../context/session";
 import { Brand, Busy, ErrorBox, Theme, disclaimer } from "../components/Common";
 export default function Auth({ register }: { register: boolean }) {
@@ -30,12 +31,27 @@ export default function Auth({ register }: { register: boolean }) {
         register ? "/auth/register" : "/auth/login",
         {
           ...Object.fromEntries(new FormData(e.currentTarget)),
-          ...(register && available
+          ...(register && available && !split
             ? { study_eligible: eligible, study_questions: eligible }
             : {}),
         },
       );
       setToken(data.access_token);
+      if (split && register && eligible && available) {
+        try {
+          await api.post("/study/consent", {
+            adult: true,
+            india: true,
+            professional: true,
+            questions: true,
+          });
+        } catch {
+          setError(
+            "Your account was created. Sign in and review AI and privacy in Settings.",
+          );
+          return;
+        }
+      }
       await reload();
     } catch (e) {
       setError(explain(e));

@@ -1,3 +1,11 @@
+## Netlify frontend and Render API
+
+The public app runs at https://medai-snehzadafiya.netlify.app. Render continues to serve the API and a fallback UI at https://medai-snd2.onrender.com. The production hostname in frontend/src/services/connection.ts must match the trusted origin in deploy/start.py. Update both when moving domains. Do not allow arbitrary preview origins.
+
+The static bundle includes the public topic summaries. On a visit or a request after idle, a shared readiness check retries for about two minutes. It never schedules idle pings. Read errors can be retried once. Writes and chat sends are never automatically replayed after gateway errors. Auth requests use the same-site proxy for HttpOnly refresh cookies. Account eligibility and streaming go directly to Render. Sign in again on the new domain.
+
+To publish from the repository root with Node 24 and an authenticated Netlify CLI run the build command in netlify.toml, then netlify deploy --prod --no-build --dir frontend/dist --site medai-snehzadafiya. The CLI deployment is separate from GitHub pushes. Publish only frontend/dist. Check free usage limits before deploying.
+
 # MedAI on Render and Neon
 
 Render serves React and FastAPI from one HTTPS origin. Neon stores accounts, conversations, PDF files and embeddings in PostgreSQL. The first deployment starts with an empty database and imports the Health Basics handout. Your local accounts and chats stay on your computer.

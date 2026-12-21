@@ -1,4 +1,10 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import {
+  useState,
+  useEffect,
+  useSyncExternalStore,
+  lazy,
+  Suspense,
+} from "react";
 import {
   Routes,
   Route,
@@ -6,6 +12,7 @@ import {
   useNavigate,
   useLocation,
 } from "react-router-dom";
+import { snapshot, subscribe } from "./services/connection";
 import { Session } from "./context/session";
 import { api, refresh, setToken } from "./services/api";
 import type { Providers, User } from "./types";
@@ -24,6 +31,7 @@ export default function App() {
     models: {},
     default: "",
   });
+  const connection = useSyncExternalStore(subscribe, snapshot);
   const nav = useNavigate();
   const { pathname } = useLocation();
   useEffect(() => {
@@ -92,6 +100,22 @@ export default function App() {
         setDraft,
       }}
     >
+      {connection !== "online" && (
+        <div role="status" className="server-notice">
+          {connection === "connecting" ? (
+            <>
+              <Busy /> Connecting to MedAI. This can take about a minute.
+            </>
+          ) : (
+            <>
+              Chat is temporarily unavailable.{" "}
+              <button type="button" onClick={() => window.location.reload()}>
+                Retry connection
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <Suspense fallback={wait}>
         <Routes>
           <Route path="/" element={<Landing />} />

@@ -1,5 +1,7 @@
 # MedAI
 
+[Open MedAI](https://medai-snehzadafiya.netlify.app) · [Hosting and cold starts](docs/HOSTING.md)
+
 MedAI answers health questions from a library of medical PDFs. Open a citation to read the passage and check the page number. Choose **Source excerpts** for the original wording or connect Gemini, OpenAI or Ollama for a summary.
 
 **For educational use only.** MedAI can miss emergencies and give incorrect answers. It cannot diagnose, prescribe or replace professional care. In an emergency, contact local emergency services immediately. MedAI has no clinical validation, certification or verified healthcare compliance.

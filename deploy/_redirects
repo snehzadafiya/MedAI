@@ -1,0 +1,2 @@
+/api/v1/auth/* https://medai-snd2.onrender.com/api/v1/auth/:splat 200!
+/* /index.html 200

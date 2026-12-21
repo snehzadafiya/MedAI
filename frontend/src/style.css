@@ -477,3 +477,31 @@ body:has(dialog[open]) {
     scroll-behavior: auto !important;
   }
 }
+
+.server-notice {
+  position: fixed;
+  z-index: 150;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  width: max-content;
+  border-radius: 16px;
+  padding: 12px 18px;
+  background: #103138;
+  color: white;
+  box-shadow: 0 5px 24px #00182033;
+  font-size: 14px;
+}
+.server-notice svg {
+  width: 18px;
+  flex-shrink: 0;
+  color: #69e1cb;
+}
+.server-notice button {
+  color: #8bf6e3;
+  text-decoration: underline;
+}

@@ -51,6 +51,10 @@ Migration 0005 preserves old consent and adds filtered question context. Eligibl
 
 Eligible users can ask general questions about medicines outside the topic vocabulary. Gemini receives screened wording with the original medicine spelling. Uncited explanations are labeled. In local tests two unlisted medicines received general answers, an invented name prompted clarification, and the dosage and overdose cases consumed no quota. The backend suite passed 59 tests. Clinical accuracy has not been validated.
 
+## Split hosting
+
+Netlify serves the UI and public library. Render hosts authentication, streaming and retrieval. Readiness checks retry on demand during cold starts. The fallback Render URL can still show infrastructure errors before the service starts.
+
 ## Open work
 
 - Evaluate multilingual accuracy and unseen questions. Monitor quota failures and account abuse. Age and professional purpose are self-declared.
